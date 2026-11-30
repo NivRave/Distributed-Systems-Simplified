@@ -30,3 +30,6 @@ go.work.sum
 # Editor/IDE
 # .idea/
 # .vscode/
+
+# Rendered slide images (build output of slides/build.py)
+slides/out/
