@@ -59,7 +59,7 @@ This code models a sharded cluster in a single process using multiple Go structs
 Ensure you have Go installed.
 
 ```bash
-cd Sharding
+cd 02-sharding
 go run .
 ```
 

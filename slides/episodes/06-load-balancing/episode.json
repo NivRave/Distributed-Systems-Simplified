@@ -1,7 +1,7 @@
 {
   "part": "06",
   "topic": "Load Balancing",
-  "source_folder": "Load Balancing",
+  "source_folder": "06-load-balancing",
   "cover": {
     "title": "Load Balancing &<br>Health Checks:",
     "hook": "167 of 500 requests<br>hit a dead server."

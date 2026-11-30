@@ -37,7 +37,7 @@ A load balancer spreads requests across several backend servers. A health checke
 ## How to run
 
 ```bash
-cd "Load Balancing"
+cd 06-load-balancing
 go run .
 go test -race ./...
 ```

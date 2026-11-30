@@ -43,7 +43,7 @@ This project implements a custom `LRUCache` from scratch using standard Go libra
 Ensure you have Go installed.
 
 ```bash
-cd "Distributed Caching"
+cd 05-distributed-caching
 go run .
 ```
 
