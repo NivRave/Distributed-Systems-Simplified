@@ -19,41 +19,46 @@ func NewHealthChecker(servers []*Server, lb *LoadBalancer) *HealthChecker {
 	}
 }
 
-// RunCheck probes every server once.
+// RunCheck probes every server once and publishes the healthy ones.
 // A real health checker runs this on a time.Ticker. The simulation calls it
 // directly so the output is the same on every run.
 func (hc *HealthChecker) RunCheck() {
-	var healthyPool []*Server
-	poolChanged := false
-
+	var healthy []*Server
+	changed := false
 	for _, srv := range hc.allServers {
-		// Health probe
-		err := srv.Ping()
-		isDead := (err != nil)
-
-		// State Change Tracker: Just died
-		if isDead && !hc.knownDead[srv.ID] {
-			fmt.Printf("   \033[31m[HealthCheck]\033[0m Probe Failed! Node %s is DEAD. Evicting from LB pool.\n", srv.ID)
-			hc.knownDead[srv.ID] = true
-			poolChanged = true
-		} else if !isDead && hc.knownDead[srv.ID] {
-			// State Change Tracker: Just recovered
-			fmt.Printf("   \033[32m[HealthCheck]\033[0m Probe Restored! Node %s is HEALTHY. Re-attaching to LB pool.\n", srv.ID)
-			hc.knownDead[srv.ID] = false
-			poolChanged = true
+		alive := srv.Ping() == nil
+		if hc.recordState(srv, alive) {
+			changed = true
 		}
-
-		if !isDead {
-			healthyPool = append(healthyPool, srv)
+		if alive {
+			healthy = append(healthy, srv)
 		}
 	}
+	hc.publish(healthy, changed)
+}
 
-	// Publish the new pool so the load balancer stops routing to dead servers.
-	if poolChanged {
-		hc.lb.UpdateActivePool(healthyPool)
-		fmt.Printf("   [HealthCheck] LB Active Pool sync updated. Target Servers available: %d/%d\n", len(healthyPool), len(hc.allServers))
-	} else if len(healthyPool) == len(hc.allServers) {
-		// Log just for initial setup sanity
+// recordState logs a server that just died or just recovered.
+// It returns true when the server's state changed since the last probe.
+func (hc *HealthChecker) recordState(srv *Server, alive bool) bool {
+	wasDead := hc.knownDead[srv.ID]
+	switch {
+	case !alive && !wasDead:
+		fmt.Printf("   \033[31m[HealthCheck]\033[0m Probe Failed! Node %s is DEAD. Evicting from LB pool.\n", srv.ID)
+	case alive && wasDead:
+		fmt.Printf("   \033[32m[HealthCheck]\033[0m Probe Restored! Node %s is HEALTHY. Re-attaching to LB pool.\n", srv.ID)
+	default:
+		return false
+	}
+	hc.knownDead[srv.ID] = !alive
+	return true
+}
+
+// publish hands the new pool to the load balancer, so it stops routing to dead servers.
+func (hc *HealthChecker) publish(healthy []*Server, changed bool) {
+	if changed {
+		hc.lb.UpdateActivePool(healthy)
+		fmt.Printf("   [HealthCheck] LB Active Pool sync updated. Target Servers available: %d/%d\n", len(healthy), len(hc.allServers))
+	} else if len(healthy) == len(hc.allServers) {
 		fmt.Printf("   [HealthCheck] Sweep Complete. All %d servers are healthy.\n", len(hc.allServers))
 	}
 }

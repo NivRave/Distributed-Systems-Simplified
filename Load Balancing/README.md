@@ -20,9 +20,9 @@ A load balancer spreads requests across several backend servers. A health checke
 | :--- | :--- |
 | Backend server | `Server` in `server.go`. `Ping()` is the health endpoint, `ServeRequest()` handles a request. |
 | Crash and recovery | `Crash()` and `Recover()` flip the `IsAlive` flag. |
-| Round robin | `RouteRequest` in `loadbalancer.go` picks `activeServers[currentIndex % len(activeServers)]` and increments the counter. |
+| Round robin | `next` in `loadbalancer.go` picks `activeServers[currentIndex % len(activeServers)]` and increments the counter. `RouteRequest` forwards the request to that server. |
 | Health checker | `HealthChecker.RunCheck()` in `healthcheck.go` probes every server and publishes the healthy ones with `UpdateActivePool`. |
-| Detection gap | `RunDetectionGap` in `detection_gap.go`. |
+| Detection gap | `RunDetectionGap` in `detection_gap.go`. Its `step` method advances a simulated clock by 1ms: request, crash, probe. |
 
 ### Files
 

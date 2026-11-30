@@ -36,50 +36,67 @@ type GapResult struct {
 	TailFailed int           // failures after the probe evicted the server
 }
 
+// gapRun is the state of one detection-gap run.
+type gapRun struct {
+	cfg     GapConfig
+	sim     *Simulation
+	res     GapResult
+	crashed bool
+}
+
 // RunDetectionGap crashes one server right after a health probe and counts
 // the requests the load balancer still sends to it until the next probe.
 func RunDetectionGap(cfg GapConfig) GapResult {
-	sim := NewSimulation()
-	sim.LB.Quiet = true
-	res := GapResult{Config: cfg}
-	crashed := false
+	g := &gapRun{cfg: cfg, sim: NewSimulation(), res: GapResult{Config: cfg}}
+	g.sim.LB.Quiet = true
 
 	fmt.Printf("\n[Setup] %d servers | 1 request every %v | health probe every %v | simulated clock\n",
-		len(sim.Servers), cfg.RequestEvery, cfg.ProbeEvery)
+		len(g.sim.Servers), cfg.RequestEvery, cfg.ProbeEvery)
 
-	// Within one millisecond the order is: request, crash, probe.
-	for t := time.Duration(0); ; t += time.Millisecond {
-		if t%cfg.RequestEvery == 0 {
-			_, err := sim.LB.RouteRequest("gap_req")
-			if crashed {
-				res.Sent++
-				if err != nil {
-					res.Failed++
-				}
-			}
-		}
-		if t == cfg.CrashAt {
-			fmt.Printf("\n[t=%s] Crash, 1ms after a passing probe. The LB does not know yet.", clock(t))
-			sim.Servers[1].Crash()
-			crashed = true
-		}
-		if t%cfg.ProbeEvery == 0 {
-			fmt.Printf("\n[t=%s] Health probe\n", clock(t))
-			sim.HealthChecker.RunCheck()
-			if crashed {
-				res.Gap = t - cfg.CrashAt
-				break
-			}
-		}
+	t := time.Duration(0)
+	for !g.step(t) {
+		t += time.Millisecond
 	}
+	g.res.Gap = t - cfg.CrashAt
 
 	// Traffic after the eviction: nothing should fail any more.
 	for i := 0; i < cfg.TailRequests; i++ {
-		if _, err := sim.LB.RouteRequest("tail_req"); err != nil {
-			res.TailFailed++
+		if _, err := g.sim.LB.RouteRequest("tail_req"); err != nil {
+			g.res.TailFailed++
 		}
 	}
-	return res
+	return g.res
+}
+
+// step advances the simulated clock by 1ms. Order: request, crash, probe.
+// It returns true once a probe has run after the crash.
+func (g *gapRun) step(t time.Duration) bool {
+	if t%g.cfg.RequestEvery == 0 {
+		g.sendRequest()
+	}
+	if t == g.cfg.CrashAt {
+		fmt.Printf("\n[t=%s] Crash, 1ms after a passing probe. The LB does not know yet.", clock(t))
+		g.sim.Servers[1].Crash()
+		g.crashed = true
+	}
+	if t%g.cfg.ProbeEvery == 0 {
+		fmt.Printf("\n[t=%s] Health probe\n", clock(t))
+		g.sim.HealthChecker.RunCheck()
+		return g.crashed
+	}
+	return false
+}
+
+// sendRequest routes one request and, after the crash, counts how it went.
+func (g *gapRun) sendRequest() {
+	_, err := g.sim.LB.RouteRequest("gap_req")
+	if !g.crashed {
+		return
+	}
+	g.res.Sent++
+	if err != nil {
+		g.res.Failed++
+	}
 }
 
 // Print writes the summary that goes into out.txt.
