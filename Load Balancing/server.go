@@ -33,7 +33,7 @@ func (s *Server) ServeRequest(req string) (string, error) {
 	}
 
 	// Tiny artificial delay for processing
-	time.Sleep(2 * time.Millisecond) 
+	time.Sleep(2 * time.Millisecond)
 	return fmt.Sprintf("200 OK Response from %s (%s)", s.ID, s.Address), nil
 }
 
