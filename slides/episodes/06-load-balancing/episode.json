@@ -1,0 +1,31 @@
+{
+  "part": "06",
+  "topic": "Load Balancing",
+  "source_folder": "Load Balancing",
+  "cover": {
+    "title": "Load Balancing &<br>Health Checks:",
+    "hook": "167 of 500 requests<br>hit a dead server."
+  },
+  "content_slides": 7,
+  "code": [
+    {"name": "code-1-round-robin", "file": "loadbalancer.go", "func": "func (lb *LoadBalancer) next("},
+    {"name": "code-2-health-check", "file": "healthcheck.go", "func": "func (hc *HealthChecker) RunCheck("},
+    {"name": "code-3-detection-gap", "file": "detection_gap.go", "func": "func (g *gapRun) step("}
+  ],
+  "output": [
+    {"name": "out-1-failover", "file": "out.txt",
+     "from": "[SIMULATION] 💥 Hardware Failure", "until": "Scenario 3: Node Recovery", "drop_trailing_rule": true},
+    {"name": "out-2-detection-gap", "file": "out.txt",
+     "from": "[Setup] 3 servers", "until": null, "skip_first_match": 0,
+     "highlight": "Failed (sent to dead server):  167"}
+  ],
+  "diagrams": [
+    {"name": "diagram-architecture", "file": "diagram.html"}
+  ],
+  "summary": [
+    ["Probes leave a gap", "A crash goes unnoticed until the next health probe. In our run, 167 of 500 requests failed in that window."],
+    ["The gap is a setting", "It grows with the request rate and the probe interval. A shorter interval shrinks it but never closes it."],
+    ["Keep the counter", "Resetting round robin on every pool update skews traffic to the first server. The modulo already keeps the index in bounds."],
+    ["Probes are not enough", "Production load balancers also retry failed requests and eject servers that keep failing."]
+  ]
+}

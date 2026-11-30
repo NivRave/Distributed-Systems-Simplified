@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Code window</title>
+<style>
+  /* macOS-style code window, VS Code Dark+ colours. Sized to its content; build.py screenshots #window. */
+  html, body { margin: 0; background: transparent; }
+  #window {
+    display: inline-block; box-sizing: border-box; padding: 22px 26px 26px; background: #1e1e1e;
+    font-family: "Cascadia Mono", Consolas, "DejaVu Sans Mono", Menlo, monospace; font-size: 20px; line-height: 29px;
+    color: #d4d4d4; white-space: pre; tab-size: 4;
+  }
+  .lights { display: flex; gap: 9px; margin-bottom: 26px; }
+  .lights i { width: 15px; height: 15px; border-radius: 50%; display: block; }
+  .lights i:nth-child(1) { background: #ff5f56; } .lights i:nth-child(2) { background: #ffbd2e; } .lights i:nth-child(3) { background: #27c93f; }
+  .k { color: #c586c0; }   /* keywords and built-in types */
+  .n { color: #9cdcfe; }   /* identifiers */
+  .c { color: #6a9955; }   /* comments */
+  .s { color: #ce9178; }   /* strings */
+  .m { color: #b5cea8; }   /* numbers */
+</style>
+</head>
+<body><div id="window"><div class="lights"><i></i><i></i><i></i></div>{{code}}</div></body>
+</html>
