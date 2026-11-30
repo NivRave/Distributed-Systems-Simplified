@@ -4,11 +4,11 @@ import (
 	"fmt"
 )
 
-// HealthChecker is responsible for identifying system failures cleanly without affecting client load.
+// HealthChecker probes every server and tells the load balancer which ones are alive.
 type HealthChecker struct {
 	allServers []*Server
 	lb         *LoadBalancer
-	knownDead  map[string]bool // Used to prevent spamming the console logs.
+	knownDead  map[string]bool // Lets us log only when a server changes state.
 }
 
 func NewHealthChecker(servers []*Server, lb *LoadBalancer) *HealthChecker {
@@ -19,15 +19,15 @@ func NewHealthChecker(servers []*Server, lb *LoadBalancer) *HealthChecker {
 	}
 }
 
-// RunCheck acts as a sweeping interval task.
-// Note: In real applications, this loops on a `time.Ticker`, but for cleaner visual simulation output,
-// we invoke the sweep directly in a deterministic linear flow.
+// RunCheck probes every server once.
+// A real health checker runs this on a time.Ticker. The simulation calls it
+// directly so the output is the same on every run.
 func (hc *HealthChecker) RunCheck() {
 	var healthyPool []*Server
 	poolChanged := false
 
 	for _, srv := range hc.allServers {
-		// Native ping / health probe
+		// Health probe
 		err := srv.Ping()
 		isDead := (err != nil)
 
@@ -48,12 +48,12 @@ func (hc *HealthChecker) RunCheck() {
 		}
 	}
 
-	// Publish changes to central router logic so the load balancer doesn't route dead traffic anymore.
+	// Publish the new pool so the load balancer stops routing to dead servers.
 	if poolChanged {
 		hc.lb.UpdateActivePool(healthyPool)
 		fmt.Printf("   [HealthCheck] LB Active Pool sync updated. Target Servers available: %d/%d\n", len(healthyPool), len(hc.allServers))
 	} else if len(healthyPool) == len(hc.allServers) {
 		// Log just for initial setup sanity
-		fmt.Printf("   [HealthCheck] Sweep Complete. All %d servers are completely healthy.\n", len(hc.allServers))
+		fmt.Printf("   [HealthCheck] Sweep Complete. All %d servers are healthy.\n", len(hc.allServers))
 	}
 }

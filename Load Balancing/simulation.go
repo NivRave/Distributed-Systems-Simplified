@@ -53,7 +53,7 @@ func (sim *Simulation) Run() {
 
 	fmt.Println("\n-----------------------------------------------------")
 	fmt.Println("Scenario 1: Happy Path (Round-Robin Routing)")
-	fmt.Println("Goal: Show perfectly even traffic distribution across 3 healthy nodes.")
+	fmt.Println("Goal: Show even traffic distribution across 3 healthy nodes.")
 	fmt.Println("-----------------------------------------------------")
 
 	fmt.Println("\n[Actions] Sending 6 requests through the Load Balancer, one at a time:")
@@ -61,21 +61,21 @@ func (sim *Simulation) Run() {
 
 	fmt.Println("\n-----------------------------------------------------")
 	fmt.Println("Scenario 2: Node Failure (Automatic Failover)")
-	fmt.Println("Goal: Show the system routing around a crashed server safely.")
+	fmt.Println("Goal: Show the system routing around a crashed server.")
 	fmt.Println("-----------------------------------------------------")
 
 	// Artificially crash Server B
 	sim.Servers[1].Crash()
 
-	fmt.Println("\n[Background] Health Checker heavily sweeps the cluster...")
-	sim.HealthChecker.RunCheck() // Detects failure and surgically removes B
+	fmt.Println("\n[Background] Health Checker sweeps the cluster...")
+	sim.HealthChecker.RunCheck() // Detects the failure and removes B from the pool
 
 	fmt.Println("\n[Actions] Firing 4 new client requests:")
 	sim.SendClientTraffic(4)
 
 	fmt.Println("\n-----------------------------------------------------")
 	fmt.Println("Scenario 3: Node Recovery")
-	fmt.Println("Goal: Reintegrating a server safely once it passes medical health checks again.")
+	fmt.Println("Goal: Put a server back in rotation once it passes health checks again.")
 	fmt.Println("-----------------------------------------------------")
 
 	// Reboot Server B
@@ -84,7 +84,7 @@ func (sim *Simulation) Run() {
 	fmt.Println("\n[Background] Health Checker sweeps the cluster...")
 	sim.HealthChecker.RunCheck() // Detects recovery and re-adds B
 
-	fmt.Println("\n[Actions] Firing 3 final requests to confirm Normal Operations:")
+	fmt.Println("\n[Actions] Firing 3 final requests to confirm normal operation:")
 	sim.SendClientTraffic(3)
 
 	fmt.Println("\n-----------------------------------------------------")

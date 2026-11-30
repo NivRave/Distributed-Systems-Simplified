@@ -5,10 +5,10 @@ import (
 	"sync"
 )
 
-// LoadBalancer manages routing traffic optimally across multiple scalable servers.
+// LoadBalancer routes requests across the servers that are currently healthy.
 type LoadBalancer struct {
-	activeServers []*Server // Only holds currently healthy components
-	currentIndex  int       // Counter for round-robin math
+	activeServers []*Server // Only the servers the health checker considers alive
+	currentIndex  int       // Round-robin counter
 	mu            sync.Mutex
 
 	// Quiet turns off the per-request log line. Set it before sending traffic.
@@ -23,7 +23,7 @@ func NewLoadBalancer(initialServers []*Server) *LoadBalancer {
 	}
 }
 
-// UpdateActivePool is triggered by the Health Checker daemon to adjust available capacity natively.
+// UpdateActivePool is called by the health checker when a server dies or recovers.
 func (lb *LoadBalancer) UpdateActivePool(healthyList []*Server) {
 	lb.mu.Lock()
 	defer lb.mu.Unlock()
@@ -34,26 +34,27 @@ func (lb *LoadBalancer) UpdateActivePool(healthyList []*Server) {
 	lb.activeServers = healthyList
 }
 
-// RouteRequest implements the logic to forward traffic using the Round-Robin algorithm.
+// RouteRequest forwards a request to the next server in round-robin order.
 func (lb *LoadBalancer) RouteRequest(req string) (string, error) {
 	lb.mu.Lock()
 	poolSize := len(lb.activeServers)
 
 	if poolSize == 0 {
-		lb.mu.Unlock() // avoid hanging lock on return early
+		lb.mu.Unlock()
 		return "", fmt.Errorf("[503 Service Unavailable] Zero healthy backend servers to field the request")
 	}
 
-	// Mathematical Round Robin calculation (e.g. 0 % 3 = Server 0, 1 % 3 = Server 1)
+	// Round robin: 0 % 3 = server 0, 1 % 3 = server 1, 3 % 3 = server 0 again
 	selectedIndex := lb.currentIndex % poolSize
 	targetServer := lb.activeServers[selectedIndex]
 
-	lb.currentIndex++ // Iterate for the next request in line
+	lb.currentIndex++
 	lb.mu.Unlock()
 
-	// Network jump
+	// The lock is released before the call to the server, so a slow server
+	// does not block routing for everyone else.
 	if !lb.Quiet {
-		fmt.Printf("   [LB Router]   -> Forwarding '%s' strictly to %s\n", req, targetServer.ID)
+		fmt.Printf("   [LB Router]   -> Forwarding '%s' to %s\n", req, targetServer.ID)
 	}
 
 	return targetServer.ServeRequest(req)
