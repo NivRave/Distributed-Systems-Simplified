@@ -28,8 +28,8 @@ Goal: Show the system routing around a crashed server.
 [SIMULATION] 💥 Hardware Failure -> Server-B has CRASHED!
 
 [Background] Health Checker sweeps the cluster...
-   [31m[HealthCheck][0m Probe Failed! Node Server-B is DEAD. Evicting from LB pool.
-   [HealthCheck] LB Active Pool sync updated. Target Servers available: 2/3
+   [31m[HealthCheck][0m Server-B is DEAD. Removed from the pool.
+   [HealthCheck] Pool updated. Servers available: 2/3
 
 [Actions] Firing 4 new client requests:
    [LB Router]   -> Forwarding 'Client_Req_1' to Server-A
@@ -49,8 +49,8 @@ Goal: Put a server back in rotation once it passes health checks again.
 [SIMULATION] 🛠️ Systems Admin intervened -> Server-B is BACK ONLINE!
 
 [Background] Health Checker sweeps the cluster...
-   [32m[HealthCheck][0m Probe Restored! Node Server-B is HEALTHY. Re-attaching to LB pool.
-   [HealthCheck] LB Active Pool sync updated. Target Servers available: 3/3
+   [32m[HealthCheck][0m Server-B is HEALTHY. Back in the pool.
+   [HealthCheck] Pool updated. Servers available: 3/3
 
 [Actions] Firing 3 final requests to confirm normal operation:
    [LB Router]   -> Forwarding 'Client_Req_1' to Server-B
@@ -62,22 +62,23 @@ Goal: Put a server back in rotation once it passes health checks again.
 
 -----------------------------------------------------
 Scenario 4: The Detection Gap
-Goal: Count the requests that fail between a crash and the next health probe.
+Goal: Count the requests that fail before the next health probe.
 -----------------------------------------------------
 
-[Setup] 3 servers | 1 request every 10ms | health probe every 5s | simulated clock
+[Setup] 3 servers | 1 request every 10ms | probe every 5s
+[Setup] Simulated clock, 1ms per step
 
 [t=0.000s] Health probe
    [HealthCheck] Sweep Complete. All 3 servers are healthy.
 
-[t=0.001s] Crash, 1ms after a passing probe. The LB does not know yet.
+[t=0.001s] Crash, right after a passing probe
 [SIMULATION] 💥 Hardware Failure -> Server-B has CRASHED!
 
 [t=5.000s] Health probe
-   [31m[HealthCheck][0m Probe Failed! Node Server-B is DEAD. Evicting from LB pool.
-   [HealthCheck] LB Active Pool sync updated. Target Servers available: 2/3
+   [31m[HealthCheck][0m Server-B is DEAD. Removed from the pool.
+   [HealthCheck] Pool updated. Servers available: 2/3
 
-[Result] Between the crash and the probe that noticed it (4.999s):
+[Result] From the crash to the probe that noticed it (4.999s):
    Requests routed:               500
    200 OK:                        333
    Failed (sent to dead server):  167

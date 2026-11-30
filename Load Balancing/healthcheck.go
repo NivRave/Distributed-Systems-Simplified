@@ -43,9 +43,9 @@ func (hc *HealthChecker) recordState(srv *Server, alive bool) bool {
 	wasDead := hc.knownDead[srv.ID]
 	switch {
 	case !alive && !wasDead:
-		fmt.Printf("   \033[31m[HealthCheck]\033[0m Probe Failed! Node %s is DEAD. Evicting from LB pool.\n", srv.ID)
+		fmt.Printf("   \033[31m[HealthCheck]\033[0m %s is DEAD. Removed from the pool.\n", srv.ID)
 	case alive && wasDead:
-		fmt.Printf("   \033[32m[HealthCheck]\033[0m Probe Restored! Node %s is HEALTHY. Re-attaching to LB pool.\n", srv.ID)
+		fmt.Printf("   \033[32m[HealthCheck]\033[0m %s is HEALTHY. Back in the pool.\n", srv.ID)
 	default:
 		return false
 	}
@@ -57,7 +57,7 @@ func (hc *HealthChecker) recordState(srv *Server, alive bool) bool {
 func (hc *HealthChecker) publish(healthy []*Server, changed bool) {
 	if changed {
 		hc.lb.UpdateActivePool(healthy)
-		fmt.Printf("   [HealthCheck] LB Active Pool sync updated. Target Servers available: %d/%d\n", len(healthy), len(hc.allServers))
+		fmt.Printf("   [HealthCheck] Pool updated. Servers available: %d/%d\n", len(healthy), len(hc.allServers))
 	} else if len(healthy) == len(hc.allServers) {
 		fmt.Printf("   [HealthCheck] Sweep Complete. All %d servers are healthy.\n", len(hc.allServers))
 	}

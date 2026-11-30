@@ -73,8 +73,8 @@ Six requests, two per server, in the order A, B, C, A, B, C.
 [SIMULATION] 💥 Hardware Failure -> Server-B has CRASHED!
 
 [Background] Health Checker sweeps the cluster...
-   [HealthCheck] Probe Failed! Node Server-B is DEAD. Evicting from LB pool.
-   [HealthCheck] LB Active Pool sync updated. Target Servers available: 2/3
+   [HealthCheck] Server-B is DEAD. Removed from the pool.
+   [HealthCheck] Pool updated. Servers available: 2/3
 
 [Actions] Firing 4 new client requests:
    [LB Router]   -> Forwarding 'Client_Req_1' to Server-A
@@ -91,8 +91,8 @@ The probe runs before any request is sent, so no request reaches Server-B and no
 [SIMULATION] 🛠️ Systems Admin intervened -> Server-B is BACK ONLINE!
 
 [Background] Health Checker sweeps the cluster...
-   [HealthCheck] Probe Restored! Node Server-B is HEALTHY. Re-attaching to LB pool.
-   [HealthCheck] LB Active Pool sync updated. Target Servers available: 3/3
+   [HealthCheck] Server-B is HEALTHY. Back in the pool.
+   [HealthCheck] Pool updated. Servers available: 3/3
 
 [Actions] Firing 3 final requests to confirm normal operation:
    [LB Router]   -> Forwarding 'Client_Req_1' to Server-B
@@ -110,14 +110,14 @@ Setup: 3 servers, one request every 10ms (100 per second), a health probe every 
 [t=0.000s] Health probe
    [HealthCheck] Sweep Complete. All 3 servers are healthy.
 
-[t=0.001s] Crash, 1ms after a passing probe. The LB does not know yet.
+[t=0.001s] Crash, right after a passing probe
 [SIMULATION] 💥 Hardware Failure -> Server-B has CRASHED!
 
 [t=5.000s] Health probe
-   [HealthCheck] Probe Failed! Node Server-B is DEAD. Evicting from LB pool.
-   [HealthCheck] LB Active Pool sync updated. Target Servers available: 2/3
+   [HealthCheck] Server-B is DEAD. Removed from the pool.
+   [HealthCheck] Pool updated. Servers available: 2/3
 
-[Result] Between the crash and the probe that noticed it (4.999s):
+[Result] From the crash to the probe that noticed it (4.999s):
    Requests routed:               500
    200 OK:                        333
    Failed (sent to dead server):  167

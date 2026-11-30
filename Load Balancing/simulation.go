@@ -89,7 +89,7 @@ func (sim *Simulation) Run() {
 
 	fmt.Println("\n-----------------------------------------------------")
 	fmt.Println("Scenario 4: The Detection Gap")
-	fmt.Println("Goal: Count the requests that fail between a crash and the next health probe.")
+	fmt.Println("Goal: Count the requests that fail before the next health probe.")
 	fmt.Println("-----------------------------------------------------")
 
 	// Runs on its own fresh cluster so the numbers do not depend on scenarios 1-3.

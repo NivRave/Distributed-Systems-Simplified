@@ -50,8 +50,9 @@ func RunDetectionGap(cfg GapConfig) GapResult {
 	g := &gapRun{cfg: cfg, sim: NewSimulation(), res: GapResult{Config: cfg}}
 	g.sim.LB.Quiet = true
 
-	fmt.Printf("\n[Setup] %d servers | 1 request every %v | health probe every %v | simulated clock\n",
+	fmt.Printf("\n[Setup] %d servers | 1 request every %v | probe every %v\n",
 		len(g.sim.Servers), cfg.RequestEvery, cfg.ProbeEvery)
+	fmt.Println("[Setup] Simulated clock, 1ms per step")
 
 	t := time.Duration(0)
 	for !g.step(t) {
@@ -75,7 +76,7 @@ func (g *gapRun) step(t time.Duration) bool {
 		g.sendRequest()
 	}
 	if t == g.cfg.CrashAt {
-		fmt.Printf("\n[t=%s] Crash, 1ms after a passing probe. The LB does not know yet.", clock(t))
+		fmt.Printf("\n[t=%s] Crash, right after a passing probe", clock(t))
 		g.sim.Servers[1].Crash()
 		g.crashed = true
 	}
@@ -101,7 +102,7 @@ func (g *gapRun) sendRequest() {
 
 // Print writes the summary that goes into out.txt.
 func (r GapResult) Print() {
-	fmt.Printf("\n[Result] Between the crash and the probe that noticed it (%s):\n", clock(r.Gap))
+	fmt.Printf("\n[Result] From the crash to the probe that noticed it (%s):\n", clock(r.Gap))
 	fmt.Printf("   Requests routed:               %d\n", r.Sent)
 	fmt.Printf("   200 OK:                        %d\n", r.Sent-r.Failed)
 	fmt.Printf("   Failed (sent to dead server):  %d\n", r.Failed)
