@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Content background</title>
+<style>
+  /* Layout is 768 x 911 CSS px, the size of the original series artwork.
+     build.py renders it at 2x. */
+  html, body { margin: 0; width: 768px; height: 911px; overflow: hidden; }
+  body {
+    position: relative;
+    font-family: Inter, "Segoe UI", Arial, sans-serif;
+    background: radial-gradient(circle at 0 0, #1e293b 0, #020617 700px);
+  }
+  .rule { position: absolute; left: 36px; right: 36px; top: 69px; height: 1px; background: #3b82f6; }
+  .footer {
+    position: absolute; left: 36px; right: 36px; top: 868px; height: 12px;
+    display: flex; justify-content: space-between; align-items: center;
+    text-transform: uppercase; line-height: 12px;
+  }
+  .topic { font-size: 9.5px; font-weight: 600; letter-spacing: 1.5px; color: #64748b; }
+  .number { font-size: 10.5px; font-weight: 500; letter-spacing: 1px; color: rgba(96, 165, 250, 0.8); }
+</style>
+</head>
+<body>
+  <div class="rule"></div>
+  <div class="footer">
+    <span class="topic">Distributed Systems Simplified - {{topic}}</span>
+    <span class="number">#{{number}}</span>
+  </div>
+</body>
+</html>

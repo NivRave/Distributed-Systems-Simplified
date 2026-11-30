@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Part 06 diagram: load balancer, health checker, three servers</title>
+<style>
+  html, body { margin: 0; background: transparent; }
+  #window { display: inline-block; background: #0b1220; border: 1px solid rgba(255,255,255,0.08); border-radius: 18px; }
+  svg { display: block; font-family: Inter, "Segoe UI", Arial, sans-serif; }
+  .box { fill: #111a2e; stroke: #3b82f6; stroke-width: 1.5; }
+  .dead { fill: #1f1418; stroke: #f14c4c; stroke-width: 1.5; stroke-dasharray: 6 5; }
+  .label { fill: #e2e8f0; font-size: 19px; font-weight: 700; text-anchor: middle; }
+  .small { fill: #94a3b8; font-size: 14.5px; font-weight: 500; text-anchor: middle; }
+  .flow { stroke: #60a5fa; stroke-width: 2; fill: none; marker-end: url(#arrow); }
+  .lost { stroke: #f14c4c; stroke-width: 2; fill: none; stroke-dasharray: 6 5; marker-end: url(#arrowRed); }
+  .probe { stroke: #94a3b8; stroke-width: 1.5; fill: none; stroke-dasharray: 3 5; marker-end: url(#arrowGrey); }
+  .note { fill: #f14c4c; font-size: 14.5px; font-weight: 700; text-anchor: middle; }
+</style>
+</head>
+<body><div id="window">
+<svg width="720" height="330" viewBox="0 0 720 330" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="#60a5fa"/></marker>
+    <marker id="arrowRed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="#f14c4c"/></marker>
+    <marker id="arrowGrey" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="#94a3b8"/></marker>
+  </defs>
+
+  <!-- clients -->
+  <rect class="box" x="28" y="128" width="120" height="74" rx="12"/>
+  <text class="label" x="88" y="162">Clients</text>
+  <text class="small" x="88" y="184">1 request / 10ms</text>
+
+  <!-- load balancer -->
+  <rect class="box" x="236" y="118" width="170" height="94" rx="12"/>
+  <text class="label" x="321" y="158">Load Balancer</text>
+  <text class="small" x="321" y="181">round robin</text>
+
+  <!-- servers -->
+  <rect class="box" x="544" y="28" width="148" height="66" rx="12"/>
+  <text class="label" x="618" y="58">Server-A</text>
+  <text class="small" x="618" y="79">200 OK</text>
+  <rect class="dead" x="544" y="132" width="148" height="66" rx="12"/>
+  <text class="label" x="618" y="162">Server-B</text>
+  <text class="note" x="618" y="183">crashed</text>
+  <rect class="box" x="544" y="236" width="148" height="66" rx="12"/>
+  <text class="label" x="618" y="266">Server-C</text>
+  <text class="small" x="618" y="287">200 OK</text>
+
+  <!-- request flow -->
+  <path class="flow" d="M148 165H232"/>
+  <path class="flow" d="M406 146C470 146 470 61 540 61"/>
+  <path class="lost" d="M406 165H540"/>
+  <path class="flow" d="M406 184C470 184 470 269 540 269"/>
+
+  <!-- health checker -->
+  <rect class="box" x="236" y="252" width="170" height="56" rx="12" style="stroke:#94a3b8"/>
+  <text class="label" x="321" y="278" style="font-size:16.5px">Health Checker</text>
+  <text class="small" x="321" y="297">probe every 5s</text>
+  <path class="probe" d="M321 252V216"/>
+  <text class="small" x="321" y="26" style="fill:#f14c4c;font-weight:700">every 3rd request fails until the next probe</text>
+</svg>
+</div></body>
+</html>
