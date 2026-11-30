@@ -1,65 +1,60 @@
 # Distributed Systems Simplified
 
-A comprehensive deep dive into distributed systems concepts, implemented in Go. This repository breaks down complex theories into clean, professional, and simulate-able code projects.
+A series on distributed systems, one idea per part. Each part is a small Go
+program that simulates the idea and prints what happens, plus the LinkedIn
+carousel that explains it.
 
-## About the Author
-**Niv Rave**
-*   LinkedIn: [https://www.linkedin.com/in/niv-rave/](https://www.linkedin.com/in/niv-rave/)
-*   Email: nivikr@gmail.com
+Author: Niv Rave ([LinkedIn](https://www.linkedin.com/in/niv-rave/), nivikr@gmail.com)
 
----
+## Parts
 
-## Project Roadmap
+| # | Topic | The idea in one line | Code | Slides | LinkedIn post |
+| :-- | :-- | :-- | :-- | :-- | :-- |
+| 01 | Read Replication | One leader takes the writes and copies them to followers that serve reads, so a read can be stale until the copy arrives. | [01-read-replication](01-read-replication/) | [slides.pdf](01-read-replication/slides.pdf) | |
+| 02 | Sharding | A router hashes each key to one of several shards, so the data and the writes are split across servers. | [02-sharding](02-sharding/) | [slides.pdf](02-sharding/slides.pdf) | |
+| 03 | Consistent Hashing | Keys and nodes sit on a hash ring, so adding a fourth node moved 459 of 2000 keys instead of most of them. | [03-consistent-hashing](03-consistent-hashing/) | [slides.pdf](03-consistent-hashing/slides.pdf) | |
+| 04 | CAP Theorem | When the network splits, a node either rejects writes to stay consistent or accepts them to stay available. | [04-cap-theorem](04-cap-theorem/) | [slides.pdf](04-cap-theorem/slides.pdf) | |
+| 05 | Distributed Caching | An in-memory cache with LRU eviction and expiry answers repeated reads without going to the database. | [05-distributed-caching](05-distributed-caching/) | [slides.pdf](05-distributed-caching/slides.pdf) | |
+| 06 | Load Balancing | Round robin with health probes; a crash goes unnoticed until the next probe, and 167 of 500 requests failed in that window. | [06-load-balancing](06-load-balancing/) | [slides.pdf](06-load-balancing/slides.pdf) | |
 
-Each topic is implemented as an independent project in its own folder, complete with a simulation and explanation.
+## Run a part
 
-### **Phase 1: Data Distribution & Scaling (The Storage Foundation)**
+You need Go 1.23 or later. Each part is its own Go module.
 
-* **[Read Replication](./Read%20Replication/)** ✅
-    * *Concept*: Scaling read-heavy workloads using a Leader-Follower model.
-    * *Simulation*: Asynchronous data propagation with simulated replication lag.
-* **[Sharding](./Sharding/)** ✅
-    * *Concept*: Horizontal partitioning to scale write throughput and manage massive datasets.
-    * *Simulation*: A router distributing unique keys across independent physical shards.
-* **[Consistent Hashing](./Consistent%20Hashing/)** ✅
-    * *Concept*: Minimizing data movement when scaling a cluster (adding/removing nodes).
-    * *Simulation*: Visualization of a Ring structure, Virtual Nodes, and efficient rebalancing stats.
-* **[CAP Theorem](./CAP%20Theorem/)** ✅
-    * *Concept*: The fundamental trade-off: in a Partition (P), choose Consistency (CP) or Availability (AP).
-    * *Simulation*: A partitioned network where AP nodes accept writes while CP nodes reject them.
+```bash
+cd 06-load-balancing
+go run .        # run the simulation
+go test ./...   # run the tests, where the part has them
+```
 
-### **Phase 2: Performance & Traffic Management (The Gateway)**
+Where a part has an `out.txt`, it is the unedited output of `go run .`, and the
+numbers in that part's README and slides come from it.
 
-* **[Distributed Caching](./Distributed%20Caching/)** ✅
-    * *Concept*: Reducing database pressure and latency by storing "hot" data in-memory.
-    * *Simulation*: Implementing LRU eviction and TTL expiration, comparing Cache Hit vs. Cache Miss latency.
-* **[Load Balancing & Health Checks](./Load%20Balancing/)** ✅
-    * *Concept*: Intelligent traffic routing and automatic failover for high availability.
-    * *Simulation*: A dynamic balancer that detects node crashes and reroutes traffic in real-time.
-* **Rate Limiting (Token Bucket)** 🆕
-    * *Concept*: Protecting system resources from abuse and ensuring fair usage (Noisy Neighbor problem).
-    * *Simulation*: Using Go channels and tickers to simulate a request "refill" bucket.
+## Roadmap
 
-### **Phase 3: Service Resiliency (The Bodyguard)**
+| # | Topic | Phase | Status |
+| :-- | :-- | :-- | :-- |
+| 01 | Read replication | 1. Storing and scaling data | done |
+| 02 | Sharding | 1. Storing and scaling data | done |
+| 03 | Consistent hashing | 1. Storing and scaling data | done |
+| 04 | CAP theorem | 1. Storing and scaling data | done |
+| 05 | Distributed caching | 2. Performance and traffic | done |
+| 06 | Load balancing and health checks | 2. Performance and traffic | done |
+| 07 | Rate limiting (token bucket) | 2. Performance and traffic | planned |
+| 08 | Circuit breaker | 3. Handling failures between services | planned |
+| 09 | API gateway and middleware | 3. Handling failures between services | planned |
+| 10 | Idempotency and retries | 3. Handling failures between services | planned |
+| 11 | Message queues (pub/sub) | 4. Asynchronous work | planned |
+| 12 | Saga pattern | 4. Asynchronous work | planned |
+| 13 | Distributed tracing | 4. Asynchronous work | planned |
 
-* **The Circuit Breaker** 🆕
-    * *Concept*: Preventing cascading failures by "tripping the fuse" when a downstream service is struggling.
-    * *Simulation*: A state machine (Closed/Open/Half-Open) protecting a fragile mock service.
-* **API Gateway & Middleware** 🆕
-    * *Concept*: Centralizing cross-cutting concerns like Authentication, Logging, and Request Routing.
-    * *Simulation*: A reverse-proxy that validates requests before they reach the internal service mesh.
-* **Idempotency & Retries** 🆕
-    * *Concept*: Ensuring distributed operations (like payments) are safe to retry without side effects.
-    * *Simulation*: Using Unique Request IDs to skip duplicate processing in a multi-service flow.
+## Repo layout
 
-### **Phase 4: Asynchronous Coordination (The Event-Driven World)**
+Every part lives in a numbered folder (`NN-topic/`) with its README, Go code,
+saved output and slides. `slides/` holds the source and build script for the
+slide images. [CONVENTIONS.md](CONVENTIONS.md) has the rules and the checklist
+for adding a part.
 
-* **Message Queues (Pub/Sub)** 🆕
-    * *Concept*: Decoupling services for non-blocking, high-performance background processing.
-    * *Simulation*: A Producer/Consumer model using Go channels to simulate an async job worker.
-* **The Saga Pattern** 🆕
-    * *Concept*: Managing long-running distributed transactions with compensating (Undo) logic.
-    * *Simulation*: Orchestrating a "Trip Booking" (Flight + Hotel) that rolls back if one part fails.
-* **Distributed Tracing (Context Propagation)** 🆕
-    * *Concept*: Visualizing the "Life of a Request" as it travels through multiple microservices.
-    * *Simulation*: Injecting and extracting Trace IDs using Go’s `context` package across service boundaries.
+## License
+
+MIT, see [LICENSE](LICENSE).
