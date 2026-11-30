@@ -1,0 +1,28 @@
+=== Consistent Hashing Simulation ===
+Total Keys: 2000
+
+[Step 1] Initial Cluster: [Node-A Node-B Node-C]
+
+--- Node Distribution ---
+Node-A  : [█████████████████        ]  685 keys (34.2%)
+Node-B  : [███████████████          ]  620 keys (31.0%)
+Node-C  : [█████████████████        ]  695 keys (34.8%)
+
+[Step 2] Adding Node-D to the cluster...
+  -> Key user-session-6 moved from Node-C to Node-D
+  -> Key user-session-14 moved from Node-C to Node-D
+  -> Key user-session-15 moved from Node-C to Node-D
+  -> Key user-session-16 moved from Node-C to Node-D
+  -> Key user-session-17 moved from Node-C to Node-D
+  ... (total 459 keys moved)
+
+--- Node Distribution ---
+Node-A  : [███████████████          ]  600 keys (30.0%)
+Node-B  : [██████████████           ]  571 keys (28.5%)
+Node-C  : [█████████                ]  370 keys (18.5%)
+Node-D  : [███████████              ]  459 keys (22.9%)
+
+[Analysis]
+Total Moved: 459 keys (22.95%)
+Ideal Movement: 25.00% (1/4 of keys)
+Result: Very efficient rebalancing! (Modulo hashing would move ~75%)

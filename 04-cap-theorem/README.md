@@ -44,7 +44,7 @@ This code simulates a 2-node cluster and forces a **Network Partition** to demon
 Ensure you have Go installed.
 
 ```bash
-cd "CAP Theorem"
+cd 04-cap-theorem
 go run .
 ```
 

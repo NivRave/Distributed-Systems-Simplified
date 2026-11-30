@@ -1,0 +1,45 @@
+=== CAP Theorem Simulation ===
+
+--------------------------------------------------
+Scenario 1: Availability (AP) - The Social Network
+Goal: Keep the service UP, even if data is stale.
+--------------------------------------------------
+
+[Step 1] Normal Operation (Network Healthy)
+[Node-A] Received Write Request ('Status: Online')...
+   -> [Success] [AP Decision] Replication OK.
+   Node-B sees: 'Status: Online' (Consistent)
+
+[Step 2] Network Partition Occurs (Cable Cut)
+
+[Network] [Partition] Connection severed between Node-A and Node-B...
+
+[Step 3] Client updates status on Node-A
+[Node-A] Received Write Request ('Status: Busy')...
+   -> [Warning] [AP Decision] Replication Failed, but proceeding (Availability First!).
+
+[Step 4] Reading from both nodes
+   Node-A (Local):  'Status: Busy'
+   Node-B (Remote): 'Status: Online'
+
+Result: System is AVAILABLE (Write succeeded), but INCONSISTENT.
+
+--------------------------------------------------
+Scenario 2: Consistency (CP) - The Bank
+Goal: Prevent conflicting data, even if we must go down.
+--------------------------------------------------
+
+[Step 1] Network Partition Occurs
+
+[Network] [Partition] Connection severed between Node-A and Node-B...
+
+[Step 2] Client attempts transaction on Node-A
+[Node-A] Received Write Request ('Balance: $500')...
+   -> [Error] [CP Decision] Replication Failed. Aborting Write to serve Consistency.
+   Client received error: 503 Service Unavailable: Replication Quorum Failed
+
+[Step 3] Verifying Data Integrity
+   Node-A State: 'InitialState'
+   Node-B State: 'InitialState'
+
+Result: System is CONSISTENT (Data matches), but UNAVAILABLE for writes.

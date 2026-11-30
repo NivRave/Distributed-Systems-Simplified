@@ -44,7 +44,7 @@ This code models the Ring structure and simulates a scaling event.
 Ensure you have Go installed.
 
 ```bash
-cd "Consistent Hashing"
+cd 03-consistent-hashing
 go run .
 ```
 
