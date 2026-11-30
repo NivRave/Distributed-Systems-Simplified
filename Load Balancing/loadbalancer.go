@@ -10,6 +10,10 @@ type LoadBalancer struct {
 	activeServers []*Server // Only holds currently healthy components
 	currentIndex  int       // Counter for round-robin math
 	mu            sync.Mutex
+
+	// Quiet turns off the per-request log line. Set it before sending traffic.
+	// The detection-gap scenario uses it because it routes hundreds of requests.
+	Quiet bool
 }
 
 func NewLoadBalancer(initialServers []*Server) *LoadBalancer {
@@ -48,7 +52,9 @@ func (lb *LoadBalancer) RouteRequest(req string) (string, error) {
 	lb.mu.Unlock()
 
 	// Network jump
-	fmt.Printf("   [LB Router]   -> Forwarding '%s' strictly to %s\n", req, targetServer.ID)
+	if !lb.Quiet {
+		fmt.Printf("   [LB Router]   -> Forwarding '%s' strictly to %s\n", req, targetServer.ID)
+	}
 
 	return targetServer.ServeRequest(req)
 }

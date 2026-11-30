@@ -86,4 +86,12 @@ func (sim *Simulation) Run() {
 
 	fmt.Println("\n[Actions] Firing 3 final requests to confirm Normal Operations:")
 	sim.SendClientTraffic(3)
+
+	fmt.Println("\n-----------------------------------------------------")
+	fmt.Println("Scenario 4: The Detection Gap")
+	fmt.Println("Goal: Count the requests that fail between a crash and the next health probe.")
+	fmt.Println("-----------------------------------------------------")
+
+	// Runs on its own fresh cluster so the numbers do not depend on scenarios 1-3.
+	RunDetectionGap(DefaultGapConfig()).Print()
 }
