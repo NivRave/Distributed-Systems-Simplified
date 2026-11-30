@@ -19,7 +19,7 @@ func NewHealthChecker(servers []*Server, lb *LoadBalancer) *HealthChecker {
 	}
 }
 
-// RunCheck acts as a sweeping interval task. 
+// RunCheck acts as a sweeping interval task.
 // Note: In real applications, this loops on a `time.Ticker`, but for cleaner visual simulation output,
 // we invoke the sweep directly in a deterministic linear flow.
 func (hc *HealthChecker) RunCheck() {
