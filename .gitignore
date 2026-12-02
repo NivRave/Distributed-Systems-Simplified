@@ -31,5 +31,10 @@ go.work.sum
 # .idea/
 # .vscode/
 
-# Rendered slide images (build output of slides/build.py)
+# Slide previews (build output of slides/build.py)
 slides/out/
+
+# Working files that stay on the author's machine
+/plans/
+/posts/
+/_handoff/

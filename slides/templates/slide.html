@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Content slide</title>
+<style>
+  /* One content slide at the page size of the deck, 1200 x 1500 px:
+     background, title, subtitle, body text and, under the text, one or two
+     pictures (a code window, a terminal window or a diagram).
+
+     The measurements were taken from the decks of Parts 01-05 so that later
+     parts look the same: text across the whole width, centred on a slide
+     with a picture and left-aligned on a slide of text only, and centred
+     pictures. The script at the end places and sizes the pictures. */
+{{fonts}}
+  html, body { margin: 0; width: 1200px; height: 1500px; overflow: hidden; background: #020617; }
+  .page { position: relative; width: 1200px; height: 1500px; overflow: hidden; }
+
+  /* Background, drawn at the 768 x 911 size of the original artwork and
+     scaled to the page height. The sides are cropped, as in Parts 01-06. */
+  .bg {
+    position: absolute; left: -32.25px; top: 0; width: 768px; height: 911px;
+    transform: scale(1.646542); transform-origin: 0 0;
+    font-family: Inter, "Segoe UI", Arial, sans-serif;
+    background: radial-gradient(circle at 0 0, #1e293b 0, #020617 700px);
+  }
+  .rule { position: absolute; left: 36px; right: 36px; top: 69px; height: 1px; background: #3b82f6; }
+  .footer {
+    position: absolute; left: 36px; right: 36px; top: 868px; height: 12px;
+    display: flex; justify-content: space-between; align-items: center;
+    text-transform: uppercase; line-height: 12px;
+  }
+  .footer-topic { font-size: 9.5px; font-weight: 600; letter-spacing: 1.5px; color: #64748b; }
+  .footer-number { font-size: 10.5px; font-weight: 500; letter-spacing: 1px; color: rgba(96, 165, 250, 0.8); }
+
+  /* Text */
+  h1, h2, .body { color: #fff; font-family: "Open Sans", "Segoe UI", Arial, sans-serif; }
+  h1 { position: absolute; margin: 0; top: 9px; width: 100%; text-align: center; font-size: 65.33px; line-height: 89px; font-weight: 700; }
+  h2 { position: absolute; margin: 0; top: 114px; width: 100%; text-align: center; font-size: 52.67px; line-height: 72px; font-weight: 400; }
+  .body { position: absolute; left: 16px; top: 202px; width: 1168px; font-stretch: 75%; font-size: 45.33px; line-height: 63px; }
+  .center .body { text-align: center; }
+  .body p, .body ul { margin: 0; }
+  .body ul { padding-left: 64px; }   /* the bullet stays at the left, also when its text is centred */
+  .body b { font-weight: 700; }
+
+  /* The picture */
+  .shot { position: absolute; left: 0; width: 1200px; display: flex; justify-content: center; align-items: flex-start; }
+  .window { flex: none; transform-origin: 50% 0; box-sizing: border-box; }
+  .window.code, .window.terminal {
+    display: inline-block; padding: 22px 26px 26px; white-space: pre; tab-size: 4;
+    font-family: "DejaVu Sans Mono", "Cascadia Mono", Consolas, monospace; font-size: 20px; line-height: 29px;
+  }
+  .lights { display: flex; gap: 9px; margin-bottom: 26px; }
+  .lights i { width: 15px; height: 15px; border-radius: 50%; display: block; }
+  .lights i:nth-child(1) { background: #ff5f56; } .lights i:nth-child(2) { background: #ffbd2e; } .lights i:nth-child(3) { background: #27c93f; }
+
+  /* Code window: VS Code Dark+ colours */
+  .window.code { background: #1e1e1e; color: #d4d4d4; }
+  .k { color: #c586c0; }   /* keywords and built-in types */
+  .n { color: #9cdcfe; }   /* identifiers */
+  .c { color: #6a9955; }   /* comments */
+  .s { color: #ce9178; }   /* strings */
+  .m { color: #b5cea8; }   /* numbers */
+
+  /* Terminal window */
+  .window.terminal { background: #000; color: #e5e5e5; }
+  .red { color: #f14c4c; } .green { color: #23d18b; }   /* the program's own ANSI colours */
+  .num { color: #e5a05a; }                              /* numbers, as in the earlier decks */
+  .hl { background: rgba(241, 76, 76, 0.22); outline: 6px solid rgba(241, 76, 76, 0.22); }
+
+  /* Diagram */
+  .window.diagram { display: inline-block; background: #0b1220; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 18px; }
+{{diagram_css}}
+</style>
+</head>
+<body>
+<div class="page {{layout}}">
+  <div class="bg">
+    <div class="rule"></div>
+    <div class="footer">
+      <span class="footer-topic">Distributed Systems Simplified - {{topic}}</span>
+      <span class="footer-number">#{{number}}</span>
+    </div>
+  </div>
+  <h1>{{title}}</h1>
+  <h2>{{subtitle}}</h2>
+  <div class="body" id="body">{{body}}</div>
+  {{pictures}}
+</div>
+<script>
+  // Wrapped in a function so nothing leaks between slides.
+  (function () {
+    const TOP = 202;            // where the text starts, directly under the subtitle
+    const FLOOR = 1400;         // the lowest a picture or a line of text may reach, clear of the footer
+    const GAP = 24;             // between the text and a picture, and between two pictures
+    const WINDOW_WIDTH = 742;   // a code or terminal window, as in Parts 01-05
+    const MIN_SCALE = 1.1;      // window text is never smaller than this by choice (22 px on the page)
+    const MAX_WIDTH = 1115;     // the widest any picture gets
+    const DIAGRAM_FLOOR = 0.7;  // a diagram may give up this much of its width to make room
+
+    const root = document.documentElement;
+    const body = document.getElementById('body');
+    const shots = [...document.querySelectorAll('.shot')];
+    const problems = [];
+
+    function place() {
+      const textBottom = TOP + body.offsetHeight;
+      if (!shots.length) {
+        if (textBottom > FLOOR) problems.push('the text runs into the footer');
+        return;
+      }
+      // What each picture would like: a diagram as wide as it can be, a window 742 px wide,
+      // or wider when that is what it takes to keep its text readable.
+      const pics = shots.map(function (shot) {
+        const win = shot.querySelector('.window');
+        const diagram = win.classList.contains('diagram');
+        const w = win.offsetWidth, h = win.offsetHeight;
+        const scale = Math.min(diagram ? MAX_WIDTH / w : Math.max(WINDOW_WIDTH / w, MIN_SCALE), MAX_WIDTH / w);
+        return { shot: shot, win: win, diagram: diagram, h: h, scale: scale };
+      });
+      const top = body.offsetHeight ? textBottom + GAP : TOP + 10;
+      const room = FLOOR - top - GAP * (pics.length - 1);
+      const height = function (list) { return list.reduce(function (sum, p) { return sum + p.h * p.scale; }, 0); };
+      // Too tall: the diagrams give way first, then everything shrinks together.
+      let excess = height(pics) - room;
+      const diagrams = pics.filter(function (p) { return p.diagram; });
+      if (excess > 0 && diagrams.length) {
+        const factor = Math.max(DIAGRAM_FLOOR, 1 - excess / height(diagrams));
+        diagrams.forEach(function (p) { p.scale *= factor; });
+        excess = height(pics) - room;
+      }
+      if (excess > 0) {
+        const factor = room / height(pics);
+        pics.forEach(function (p) { p.scale *= factor; });
+        if (pics.some(function (p) { return !p.diagram && p.scale < 1; })) {
+          problems.push('the pictures had to shrink to fit; shorten one or split the slide');
+        }
+      }
+      if (room <= 0) problems.push('there is no room for a picture');
+      let y = top;
+      pics.forEach(function (p) {
+        p.shot.style.top = y + 'px';
+        p.shot.style.height = (p.h * p.scale) + 'px';
+        p.win.style.transform = 'scale(' + p.scale + ')';
+        y += p.h * p.scale + GAP;
+      });
+    }
+
+    document.fonts.ready.then(function () {
+      place();
+      root.dataset.problems = problems.join('; ');
+      root.dataset.ready = '1';
+    });
+  })();
+</script>
+</body>
+</html>

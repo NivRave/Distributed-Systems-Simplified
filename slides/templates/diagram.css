@@ -1,0 +1,18 @@
+  /* Shared pieces for diagrams. A diagram is an <svg> in the episode folder
+     that uses these classes, so every part draws servers, arrows and stores
+     the same way. build.py adds the arrowheads (#arrow, #arrow-red,
+     #arrow-grey) to every diagram. See slides/README.md for the snippets. */
+  .window.diagram svg { display: block; font-family: Inter, "Segoe UI", Arial, sans-serif; }
+  .box { fill: #111a2e; stroke: #3b82f6; stroke-width: 1.5; }                             /* a server, client or service */
+  .box-grey { fill: #111a2e; stroke: #94a3b8; stroke-width: 1.5; }                        /* a helper, less important */
+  .box-bad { fill: #1f1418; stroke: #f14c4c; stroke-width: 1.5; stroke-dasharray: 6 5; }  /* failed or wrong */
+  .store { fill: #0f1d36; stroke: #38bdf8; stroke-width: 1.8; }                           /* state: a bucket, cache, queue or database */
+  .token { fill: #38bdf8; }                                                               /* one unit of what a store holds */
+  .label { fill: #e2e8f0; font-size: 19px; font-weight: 700; text-anchor: middle; }
+  .small { fill: #94a3b8; font-size: 14.5px; font-weight: 500; text-anchor: middle; }
+  .note { fill: #f14c4c; font-size: 14.5px; font-weight: 700; text-anchor: middle; }      /* what went wrong */
+  .good { fill: #23d18b; font-size: 14.5px; font-weight: 700; text-anchor: middle; }      /* what fixed it */
+  .flow { stroke: #60a5fa; stroke-width: 2; fill: none; marker-end: url(#arrow); }         /* a request */
+  .flow-bad { stroke: #f14c4c; stroke-width: 2; fill: none; stroke-dasharray: 6 5; marker-end: url(#arrow-red); }
+  .link { stroke: #94a3b8; stroke-width: 1.5; fill: none; stroke-dasharray: 3 5; marker-end: url(#arrow-grey); }  /* a lookup or a probe */
+  .wire { stroke: #38bdf8; stroke-width: 1.5; fill: none; }                               /* belongs to, with no direction */
