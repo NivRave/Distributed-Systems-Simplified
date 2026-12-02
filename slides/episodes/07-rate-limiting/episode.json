@@ -1,0 +1,178 @@
+{
+  "format": 2,
+  "part": "07",
+  "topic": "Rate Limiting",
+  "source_folder": "07-rate-limiting",
+  "document_title": "Rate limiting in Go: token bucket",
+  "cover": {
+    "title": "Rate Limiting:",
+    "hook": "The limit allowed 109.<br>327 got through."
+  },
+  "settings_numbers": [
+    "06"
+  ],
+  "slides": [
+    {
+      "title": "The Noisy Client",
+      "subtitle": "One Client, All the Capacity",
+      "body": [
+        "One client sends far more requests than everyone else, and everyone else waits.",
+        "",
+        "**Last time:** Part 06 spread requests across three servers. It did nothing about a client that sends too many.",
+        "",
+        "**The fix:** A rate limiter. Each client gets a budget. Requests over it are rejected.",
+        "",
+        "**The setup:**",
+        "- **Limit:** 10 requests per second, per client.",
+        "- **Traffic:** One client sends 100 per second for 10 seconds.",
+        "",
+        "**The catch:** The limiter works on one server. It stops working on three."
+      ]
+    },
+    {
+      "title": "The Token Bucket",
+      "subtitle": "A Budget That Refills",
+      "picture": {
+        "type": "diagram",
+        "file": "diagram-bucket.svg"
+      },
+      "body": [
+        "A bucket holds tokens. Every request takes one. No token, no entry.",
+        "- **Size:** The bucket holds 10 tokens.",
+        "- **Refill:** 10 new tokens drip in every second.",
+        "- **Empty:** The request is rejected until a token drips in.",
+        "",
+        "Over time, a client gets 10 requests a second, however fast it sends."
+      ]
+    },
+    {
+      "title": "Code: The Bucket",
+      "subtitle": "The Whole Limiter in One Function",
+      "body": [
+        "When a request arrives, top the bucket up, then try to take a token.",
+        "- **Top up:** Add the tokens earned since the last request. Never more than the bucket holds.",
+        "- **Take:** One token per request. If there is none, the request is rejected.",
+        "",
+        "Below is the implementation under *bucket.go*:"
+      ],
+      "picture": {
+        "type": "code",
+        "file": "bucket.go",
+        "func": "func (b *Bucket) Allow("
+      }
+    },
+    {
+      "title": "One Server",
+      "subtitle": "The Limit Holds",
+      "body": [
+        "One server, one bucket, and a client sending ten times the limit.",
+        "- **Allowed:** 109 of 1000.",
+        "- **Why 109:** 10 were in the bucket at the start. The refill added 99.",
+        "",
+        "The setup, and the output of scenario 1:"
+      ],
+      "pictures": [
+        {
+          "type": "diagram",
+          "file": "diagram-one-bucket.svg"
+        },
+        {
+          "type": "terminal",
+          "from": "[Setup] 1 server, 1 bucket",
+          "until": "Scenario 2:"
+        }
+      ]
+    },
+    {
+      "title": "Three Servers",
+      "subtitle": "Three Buckets, Three Times the Limit",
+      "body": [
+        "The same limiter now runs on three servers. Each has its own bucket.",
+        "Every server enforced the limit. The client still got three times as much.",
+        "Think of three doormen, each letting in 10 people a minute, who never compare notes."
+      ],
+      "pictures": [
+        {
+          "type": "diagram",
+          "file": "diagram-three-buckets.svg"
+        },
+        {
+          "type": "terminal",
+          "from": "[Setup] 3 servers, a bucket on each",
+          "until": "Scenario 3:",
+          "highlight": "client-A: 1000 sent | 327 allowed"
+        }
+      ]
+    },
+    {
+      "title": "One Shared Bucket",
+      "subtitle": "Same Code, One Count",
+      "body": [
+        "The servers stop counting on their own. All three ask the same bucket.",
+        "- **In production:** The shared bucket lives in a store all servers can reach, such as Redis.",
+        "- **The result:** The same traffic is back to what the limit allows."
+      ],
+      "pictures": [
+        {
+          "type": "diagram",
+          "file": "diagram-shared-bucket.svg"
+        },
+        {
+          "type": "terminal",
+          "from": "[Setup] 3 servers, one shared bucket",
+          "until": null,
+          "highlight": "client-A: 1000 sent | 109 allowed"
+        }
+      ]
+    },
+    {
+      "title": "Code: One Line Apart",
+      "subtitle": "A Bucket Each, or One for All",
+      "body": [
+        "Both clusters are built by the same function.",
+        "- **Shared:** Every server is handed the same limiter.",
+        "- **Not shared:** Every server gets a new one. That line is the difference between 109 and 327.",
+        "",
+        "Below is the implementation under *simulation.go*:"
+      ],
+      "picture": {
+        "type": "code",
+        "file": "simulation.go",
+        "func": "func newCluster("
+      }
+    },
+    {
+      "title": "Which Fix?",
+      "subtitle": "Share the Count or Split the Limit",
+      "body": [
+        "Sharing is not free, and it is not the only way.",
+        "",
+        "**1. Share the bucket:** Every server asks one store.",
+        "- **The cost:** A network call on every request.",
+        "",
+        "**2. Split the limit:** Each server enforces a third of it.",
+        "- **The cost:** It only adds up while traffic is spread evenly.",
+        "",
+        "**Which one?** A limit that must hold exactly needs the shared bucket. A rough limit that only protects the servers can be split."
+      ]
+    }
+  ],
+  "summary": [
+    [
+      "A limiter only counts what it sees",
+      "Each server counted its own requests. None of them saw the client's total."
+    ],
+    [
+      "Three servers, three times the limit",
+      "With a bucket on every server, 327 requests passed where the limit allowed 109."
+    ],
+    [
+      "Share the count or split the limit",
+      "A shared store costs a network call per request. Splitting only works while traffic is spread evenly."
+    ],
+    [
+      "Test with more than one server",
+      "On one server the limiter passed every test. The failure only appeared with three."
+    ]
+  ]
+}

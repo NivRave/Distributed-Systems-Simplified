@@ -1,0 +1,35 @@
+<svg width="720" height="330" viewBox="0 0 720 330" xmlns="http://www.w3.org/2000/svg">
+  <!-- the client -->
+  <rect class="box" x="28" y="128" width="120" height="74" rx="12"/>
+  <text class="label" x="88" y="162">Client</text>
+  <text class="small" x="88" y="184">requests</text>
+
+  <!-- the refill -->
+  <text class="small" x="360" y="26">10 new tokens every second</text>
+  <circle class="token" cx="360" cy="48" r="5"/>
+  <circle class="token" cx="360" cy="68" r="5"/>
+  <circle class="token" cx="360" cy="88" r="5"/>
+
+  <!-- the bucket -->
+  <path class="store" d="M296 106 306 226Q307 238 319 238H401Q413 238 414 226L424 106"/>
+  <circle class="token" cx="330" cy="222" r="7"/><circle class="token" cx="350" cy="222" r="7"/>
+  <circle class="token" cx="370" cy="222" r="7"/><circle class="token" cx="390" cy="222" r="7"/>
+  <circle class="token" cx="340" cy="205" r="7"/><circle class="token" cx="360" cy="205" r="7"/>
+  <circle class="token" cx="380" cy="205" r="7"/>
+  <circle class="token" cx="350" cy="188" r="7"/><circle class="token" cx="370" cy="188" r="7"/>
+  <circle class="token" cx="360" cy="171" r="7"/>
+  <text class="label" x="360" y="264">Token bucket</text>
+  <text class="small" x="360" y="285">holds 10 tokens</text>
+
+  <!-- the server -->
+  <rect class="box" x="544" y="128" width="148" height="74" rx="12"/>
+  <text class="label" x="618" y="162">Server</text>
+  <text class="small" x="618" y="184">does the work</text>
+
+  <!-- a request that finds a token, and one that does not -->
+  <path class="flow" d="M148 150H292"/>
+  <path class="flow" d="M428 150H540"/>
+  <text class="good" x="484" y="138">takes a token</text>
+  <path class="flow-bad" d="M298 190C230 190 220 240 152 196"/>
+  <text class="note" x="196" y="262">no token: rejected</text>
+</svg>

@@ -1,0 +1,11 @@
+<svg width="720" height="150" viewBox="0 0 720 150" xmlns="http://www.w3.org/2000/svg">
+  <!-- one client, one server, one bucket: the limit holds -->
+  <rect class="box" x="24" y="38" width="116" height="74" rx="12"/>
+  <text class="label" x="82" y="72">Client</text>
+  <text class="small" x="82" y="94">100 req/s</text>
+  <path class="flow" d="M140 75H452"/>
+  <rect class="box" x="456" y="42" width="140" height="66" rx="12"/>
+  <text class="label" x="526" y="82">Server-A</text>
+  <path class="wire" d="M596 75H636"/><g transform="translate(0 -90)"><path class="store" d="M636 143 641 179Q642 187 650 187H668Q676 187 677 179L682 143"/><circle class="token" cx="650" cy="178" r="3.6"/><circle class="token" cx="659" cy="178" r="3.6"/><circle class="token" cx="668" cy="178" r="3.6"/><circle class="token" cx="654.5" cy="170" r="3.6"/><circle class="token" cx="663.5" cy="170" r="3.6"/></g>
+  <text class="good" x="296" y="62">one bucket, one count</text>
+</svg>
