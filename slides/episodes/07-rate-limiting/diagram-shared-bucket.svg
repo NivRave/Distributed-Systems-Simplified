@@ -1,0 +1,28 @@
+<svg width="720" height="330" viewBox="0 0 720 330" xmlns="http://www.w3.org/2000/svg">
+  <!-- the client and the load balancer from Part 06 -->
+  <rect class="box" x="24" y="128" width="116" height="74" rx="12"/>
+  <text class="label" x="82" y="162">Client</text>
+  <text class="small" x="82" y="184">100 req/s</text>
+  <rect class="box" x="206" y="118" width="164" height="94" rx="12"/>
+  <text class="label" x="288" y="158">Load Balancer</text>
+  <text class="small" x="288" y="181">round robin</text>
+  <path class="flow" d="M140 165H202"/>
+
+  <!-- three servers -->
+  <rect class="box" x="456" y="24" width="140" height="66" rx="12"/>
+  <text class="label" x="526" y="64">Server-A</text>
+  <rect class="box" x="456" y="132" width="140" height="66" rx="12"/>
+  <text class="label" x="526" y="172">Server-B</text>
+  <rect class="box" x="456" y="240" width="140" height="66" rx="12"/>
+  <text class="label" x="526" y="280">Server-C</text>
+  <path class="flow" d="M370 146C416 146 410 57 452 57"/>
+  <path class="flow" d="M370 165H452"/>
+  <path class="flow" d="M370 184C416 184 410 273 452 273"/>
+
+  <!-- one bucket for all three servers: one count -->
+  <path class="wire" d="M596 57C640 57 659 100 659 143"/>
+  <path class="wire" d="M596 165H636"/><path class="store" d="M636 143 641 179Q642 187 650 187H668Q676 187 677 179L682 143"/><circle class="token" cx="650" cy="178" r="3.6"/><circle class="token" cx="659" cy="178" r="3.6"/><circle class="token" cx="668" cy="178" r="3.6"/><circle class="token" cx="654.5" cy="170" r="3.6"/><circle class="token" cx="663.5" cy="170" r="3.6"/>
+  <path class="wire" d="M596 273C640 273 659 230 659 187"/>
+  <text class="good" x="288" y="262">one bucket,</text>
+  <text class="good" x="288" y="282">one count</text>
+</svg>

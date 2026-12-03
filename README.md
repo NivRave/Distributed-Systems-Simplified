@@ -32,6 +32,7 @@ terminal.
 | 04 | [CAP Theorem](04-cap-theorem/) | During a network partition, a CP node rejects writes to stay consistent and an AP node accepts them to stay available. | [PDF](04-cap-theorem/slides.pdf) | |
 | 05 | [Distributed Caching](05-distributed-caching/) | An in-memory cache with LRU eviction and TTL expiry serves repeated reads without going to the database. | [PDF](05-distributed-caching/slides.pdf) | |
 | 06 | [Load Balancing](06-load-balancing/) | Round robin with health probes. A crash goes unnoticed until the next probe: 167 of 500 requests failed in that window. | [PDF](06-load-balancing/slides.pdf) | |
+| 07 | [Rate Limiting](07-rate-limiting/) | A token bucket per client. With a bucket on each of three servers, a client got 327 requests through where the limit allowed 109. One shared bucket brought it back to 109. | [PDF](07-rate-limiting/slides.pdf) | |
 
 ## Getting started
 
@@ -40,7 +41,7 @@ module with no external dependencies.
 
 ```bash
 git clone https://github.com/NivRave/Distributed-Systems-Simplified.git
-cd Distributed-Systems-Simplified/06-load-balancing
+cd Distributed-Systems-Simplified/07-rate-limiting
 
 go run .        # run the simulation
 go test ./...   # run the tests
@@ -63,8 +64,8 @@ that part's README and slides comes from it.
 │   └── slides.pdf       the LinkedIn carousel
 ├── 02-sharding/
 ├── ...
-├── 06-load-balancing/
-├── slides/              HTML source and build script for the slide images
+├── 07-rate-limiting/
+├── slides/              templates, fonts and build script for the carousels
 ├── .github/workflows/   CI: go vet, go build and go test for every part
 ├── CONVENTIONS.md       rules for folders, files, numbers and slides
 └── LICENSE
@@ -75,19 +76,25 @@ or an `out.txt` yet. See [CONVENTIONS.md](CONVENTIONS.md) for details.
 
 ## Roadmap
 
-The series runs in four phases. Parts 01 to 04 cover phase 1, storing and
-scaling data, and parts 05 and 06 start phase 2, performance and traffic.
-The remaining topics:
+The series is planned as 20 parts, in five phases and a closing part. Parts
+01 to 04 cover phase 1, storing and scaling data, and parts 05 to 07 start
+phase 2, performance and traffic. The remaining topics:
 
 | Part | Topic | Phase | Status |
 | :-: | :-- | :-- | :-- |
-| 07 | Rate limiting (token bucket) | 2. Performance and traffic | Planned |
-| 08 | Circuit breaker | 3. Handling failures between services | Planned |
-| 09 | API gateway and middleware | 3. Handling failures between services | Planned |
-| 10 | Idempotency and retries | 3. Handling failures between services | Planned |
-| 11 | Message queues (pub/sub) | 4. Asynchronous work | Planned |
-| 12 | Saga pattern | 4. Asynchronous work | Planned |
-| 13 | Distributed tracing | 4. Asynchronous work | Planned |
+| 08 | Cache stampede | 2. Performance and traffic | Planned |
+| 09 | Timeouts and retries | 3. Failures between services | Planned |
+| 10 | Circuit breaker | 3. Failures between services | Planned |
+| 11 | Idempotency | 3. Failures between services | Planned |
+| 12 | API gateway | 3. Failures between services | Planned |
+| 13 | Message queues | 4. Asynchronous work | Planned |
+| 14 | Outbox | 4. Asynchronous work | Planned |
+| 15 | Saga | 4. Asynchronous work | Planned |
+| 16 | Quorums | 5. Agreeing on the truth | Planned |
+| 17 | Failover and split brain | 5. Agreeing on the truth | Planned |
+| 18 | Distributed locks | 5. Agreeing on the truth | Planned |
+| 19 | Clocks and ordering | 5. Agreeing on the truth | Planned |
+| 20 | Tail latency and tracing | Closing | Planned |
 
 ## Contributing
 

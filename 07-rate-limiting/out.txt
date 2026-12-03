@@ -1,0 +1,42 @@
+=== Rate Limiting: Token Bucket Simulation ===
+
+-----------------------------------------------------
+Scenario 1: One Server
+Goal: See what the limit allows with a single bucket.
+-----------------------------------------------------
+
+[Setup] 1 server, 1 bucket
+[Setup] limit 10 req/s | client-A: 100 req/s for 10s
+
+[Result]
+   client-A: 1000 sent | 109 allowed | 891 rejected (429)
+   Of those: 10 from the full bucket, 99 from the refill.
+
+-----------------------------------------------------
+Scenario 2: Three Servers, a Bucket Each
+Goal: Give every server its own limiter.
+-----------------------------------------------------
+
+[Setup] 3 servers, a bucket on each
+[Setup] same limit, same traffic, round robin
+
+[Result]
+   Server-A:  334 seen | 109 allowed
+   Server-B:  333 seen | 109 allowed
+   Server-C:  333 seen | 109 allowed
+   client-A: 1000 sent | 327 allowed
+   That is 3.0 times what one bucket allowed.
+
+-----------------------------------------------------
+Scenario 3: Three Servers, One Shared Bucket
+Goal: Let all three servers ask the same limiter.
+-----------------------------------------------------
+
+[Setup] 3 servers, one shared bucket
+[Setup] same limit, same traffic, round robin
+
+[Result]
+   Server-A:  334 seen |  37 allowed
+   Server-B:  333 seen |  36 allowed
+   Server-C:  333 seen |  36 allowed
+   client-A: 1000 sent | 109 allowed

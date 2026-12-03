@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <title>Cover</title>
 <style>
+{{fonts}}
   html, body { margin: 0; width: 768px; height: 911px; overflow: hidden; }
   body {
     position: relative; font-family: Inter, "Segoe UI", Arial, sans-serif; color: #fff;
@@ -18,15 +19,18 @@
     position: absolute; right: 60px; top: 62px; font-size: 10px; line-height: 14px; font-weight: 700;
     letter-spacing: 3.46px; margin-right: -0.5px; text-transform: uppercase; color: rgba(96, 165, 250, 0.8);
   }
+  /* The card is as tall as its text and sits around the same centre line,
+     so a one-line topic gives a shorter card, as on the covers of parts 01 to 05. */
   .card {
-    position: absolute; left: 60px; top: 236px; width: 638px; height: 422px; box-sizing: border-box;
+    position: absolute; left: 60px; top: 447px; transform: translateY(-50%); width: 638px; box-sizing: border-box;
+    padding: 49px 49px 50px;
     border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 28px;
     background: rgba(255, 255, 255, 0.02);
     box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6);
     backdrop-filter: blur(6px);
   }
   .series {
-    position: absolute; left: 109px; top: 285px; margin: 0;
+    margin: 0;
     font-size: 54px; line-height: 54px; font-weight: 900; letter-spacing: -0.05em;
   }
   .series span { display: block; }
@@ -36,13 +40,13 @@
     background: linear-gradient(90deg, #58a3f8, #2ac1f0); -webkit-background-clip: text; background-clip: text;
     color: transparent; filter: drop-shadow(0 0 14px rgba(59, 130, 246, 0.45));
   }
-  .bar { position: absolute; left: 109px; top: 417px; width: 96px; height: 6px; border-radius: 3px; background: #3b82f6; }
+  .bar { margin-top: 16px; width: 96px; height: 6px; border-radius: 3px; background: #3b82f6; }
   .topic {
-    position: absolute; left: 109px; top: 453px; width: 540px; margin: 0;
-    font-size: 46px; line-height: 43px; font-weight: 500; letter-spacing: 0.2px; color: #cbd5e1;
+    margin: 30px 0 0;
+    font-size: 46px; line-height: 43px; font-weight: 700; letter-spacing: -0.4px; color: #cbd5e1;
   }
   .hook {
-    position: absolute; left: 111px; top: 548px; width: 540px; margin: 0;
+    margin: 9px 0 0 2px;
     font-size: 28px; line-height: 30px; font-weight: 700; font-style: italic; letter-spacing: -0.55px;
   }
   .divider { position: absolute; left: 60px; right: 60px; top: 781px; height: 1px; background: rgba(255, 255, 255, 0.1); }
@@ -52,7 +56,7 @@
   }
   .author { position: absolute; left: 60px; top: 827px; font-size: 18px; line-height: 24px; font-weight: 900; letter-spacing: -0.35px; }
   .url {
-    position: absolute; right: 60px; top: 839px; font-family: "Cascadia Mono", Consolas, "DejaVu Sans Mono", monospace;
+    position: absolute; right: 60px; top: 839px; font-family: "DejaVu Sans Mono", "Cascadia Mono", Consolas, monospace;
     font-size: 8.25px; line-height: 12px; color: #475569; opacity: 0.85;
   }
 </style>
@@ -66,11 +70,12 @@
     <path d="M19.2 29.7 20.3 78M62.5 20.3 62.5 67.5M93.7 33.3 92.5 82.5M49.7 43.7 49.7 94.7" fill="none"/>
   </svg>
   <div class="tagline">Simplifying by implementing distributed systems</div>
-  <div class="card"></div>
-  <h1 class="series"><span class="white">Distributed</span><span class="blue">Systems Simplified</span></h1>
-  <div class="bar"></div>
-  <h2 class="topic">{{title}}</h2>
-  <p class="hook">{{hook}}</p>
+  <div class="card">
+    <h1 class="series"><span class="white">Distributed</span><span class="blue">Systems Simplified</span></h1>
+    <div class="bar"></div>
+    <h2 class="topic">{{title}}</h2>
+    <p class="hook">{{hook}}</p>
+  </div>
   <div class="divider"></div>
   <div class="author-label">Author:</div>
   <div class="author">Niv Rave</div>

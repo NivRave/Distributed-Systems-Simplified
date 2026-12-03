@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Closing card</title>
+<style>
+  /* The last slide of every deck. Laid out at 768 x 911 CSS px like the
+     cover, rebuilt from the closing card of Parts 01-05. It has no text
+     that changes from part to part. */
+{{fonts}}
+  html, body { margin: 0; width: 768px; height: 911px; overflow: hidden; }
+  body {
+    position: relative; font-family: Inter, "Segoe UI", Arial, sans-serif; color: #fff;
+    background:
+      radial-gradient(circle 420px at 110px 120px, rgba(30, 58, 138, 0.28), transparent),
+      radial-gradient(circle 420px at 700px 60px, rgba(8, 51, 68, 0.45), transparent),
+      #020617;
+  }
+  .series {
+    position: absolute; left: 36px; top: 35px; font-size: 8.5px; line-height: 12px; font-weight: 800;
+    letter-spacing: 3.4px; text-transform: uppercase; color: #334155;
+  }
+  .card {
+    position: absolute; left: 123px; top: 301px; width: 525px; height: 308px; box-sizing: border-box;
+    border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 26px;
+    background: rgba(255, 255, 255, 0.03); box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6);
+    text-align: center;
+  }
+  .cube { display: block; margin: 37px auto 0; width: 62px; height: 62px; filter: drop-shadow(0 0 5px rgba(59, 130, 246, 0.9)); }
+  .card h1 { margin: 26px 0 0; font-size: 22px; line-height: 28px; font-weight: 900; letter-spacing: -0.5px; }
+  .card p { margin: 11px auto 0; width: 340px; font-size: 13.5px; line-height: 21px; font-weight: 500; color: #94a3b8; }
+  .links { display: flex; justify-content: center; gap: 94px; margin-top: 6px; }
+  .links a {
+    font-family: "DM Sans", "Segoe UI", Arial, sans-serif; font-size: 40.5px; line-height: 52px; font-weight: 400;
+    background: linear-gradient(90deg, #5ad2e6, #1f6fd1); -webkit-background-clip: text; background-clip: text; color: transparent;
+    text-decoration: none; border-bottom: 2.5px solid #46c4e0; line-height: 44px;
+  }
+  .ask {
+    position: absolute; left: 0; right: 0; top: 836px; text-align: center; font-size: 9px; line-height: 12px;
+    font-weight: 800; letter-spacing: 3.4px; text-transform: uppercase; color: #64748b;
+  }
+  .icons { position: absolute; left: 0; right: 0; top: 860px; display: flex; justify-content: center; gap: 19px; }
+  .icons svg { width: 16px; height: 16px; fill: none; stroke: #64748b; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+</style>
+</head>
+<body>
+  <div class="series">Distributed Systems Simplified // End</div>
+  <div class="card">
+    <svg class="cube" viewBox="14 14 86 86" fill="rgba(59,130,246,0.10)" stroke="#3b82f6" stroke-width="1.8" stroke-linejoin="round">
+      <path d="M19.2 29.7 62.5 20.3 93.7 33.3 49.7 43.7Z"/>
+      <path d="M20.3 78 62.5 67.5 92.5 82.5 49.7 94.7Z"/>
+      <path d="M19.2 29.7 20.3 78M62.5 20.3 62.5 67.5M93.7 33.3 92.5 82.5M49.7 43.7 49.7 94.7" fill="none"/>
+    </svg>
+    <h1>Want to dive deeper?</h1>
+    <p>Explore the full source code and deep-dive documentation on my GitHub repository or connect via LinkedIn.</p>
+    <div class="links">
+      <a href="https://github.com/NivRave/Distributed-Systems-Simplified">GitHub</a>
+      <a href="https://www.linkedin.com/in/niv-rave/">LinkedIn</a>
+    </div>
+  </div>
+  <div class="ask">Like &bull; Comment &bull; Share</div>
+  <div class="icons">
+    <svg viewBox="0 0 24 24"><path d="M7 10v11H3V10zM7 10l4-8a3 3 0 0 1 3 3v4h5.5a2 2 0 0 1 2 2.3l-1.2 8a2 2 0 0 1-2 1.7H7"/></svg>
+    <svg viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.6L3 21l1.9-5.6A8.5 8.5 0 1 1 21 11.5z"/></svg>
+    <svg viewBox="0 0 24 24"><path d="M12 3v13M7 8l5-5 5 5M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/></svg>
+  </div>
+</body>
+</html>
