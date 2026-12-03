@@ -271,16 +271,28 @@ def deck_html(title: str, pages: list) -> str:
 """
 
 
-def flat_html(title: str, count: int) -> str:
-    """A page with one full-size image per slide. The PDF is printed from it."""
-    images = "\n".join(f'<img src="slide-{n:02d}.jpg" alt="Slide {n}">' for n in range(1, count + 1))
+def flat_html(title: str, count: int, links: dict) -> str:
+    """A page with one full-size image per slide. The PDF is printed from it.
+
+    A flat image has no links of its own, so every link of a slide gets an empty,
+    invisible link of the same size on top of the image. That keeps the links on
+    the closing card clickable in the PDF."""
+    sheets = []
+    for n in range(1, count + 1):
+        spots = "".join(
+            f'<a href="{html.escape(href, quote=True)}" style="left:{x:.1f}px;top:{y:.1f}px;width:{w:.1f}px;height:{h:.1f}px"></a>'
+            for href, x, y, w, h in links.get(n, []))
+        sheets.append(f'<div class="sheet"><img src="slide-{n:02d}.jpg" alt="Slide {n}">{spots}</div>')
+    images = "\n".join(sheets)
     return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>{html.escape(title)}</title>
 <style>
   @page {{ size: {PAGE_W}px {PAGE_H}px; margin: 0; }}
   html, body {{ margin: 0; background: #020617; }}
-  img {{ display: block; width: {PAGE_W}px; height: {PAGE_H}px; break-after: page; }}
-  img:last-child {{ break-after: auto; }}
+  .sheet {{ position: relative; width: {PAGE_W}px; height: {PAGE_H}px; overflow: hidden; break-after: page; }}
+  .sheet:last-child {{ break-after: auto; }}
+  img {{ display: block; width: {PAGE_W}px; height: {PAGE_H}px; }}
+  a {{ position: absolute; display: block; }}
 </style></head>
 <body>
 {images}
@@ -334,6 +346,7 @@ def main(episode_dir: str) -> int:
         browser = p.chromium.launch(executable_path=chrome, args=["--no-sandbox"]) if chrome else p.chromium.launch()
         page = browser.new_page(viewport={"width": PAGE_W, "height": PAGE_H}, device_scale_factor=IMAGE_SCALE)
         page.goto(deck.as_uri())
+        links = {}
         for frame in page.frames[1:]:
             frame.wait_for_function("document.fonts.status === 'loaded' && "
                                     "(!document.getElementById('body') || document.documentElement.dataset.ready === '1')")
@@ -343,17 +356,27 @@ def main(episode_dir: str) -> int:
             found = frame.evaluate("document.documentElement.dataset.problems || ''")
             if found:
                 problems.append(f"{frame.name}: {found}")
+            # Where the slide's links are, in page pixels. An "art" slide is drawn smaller and scaled up.
+            n = int(frame.name.rsplit("-", 1)[1])
+            scale, left = (ART_SCALE, ART_LEFT) if pages[n - 1][0] == "art" else (1, 0)
+            for href, x, y, w, h in frame.evaluate(
+                    "[...document.querySelectorAll('a[href]')].map(a => { const r = a.getBoundingClientRect();"
+                    " return [a.href, r.x, r.y, r.width, r.height]; })"):
+                if href.startswith("http") and w and h:
+                    links.setdefault(n, []).append((href, left + x * scale, y * scale, w * scale, h * scale))
         for n in range(1, len(pages) + 1):
             page.locator(f"#slide-{n:02d}").screenshot(path=str(out / f"slide-{n:02d}.jpg"), type="jpeg", quality=92)
         # The PDF is printed from a page that holds nothing but those images.
         flat = out / "flat.html"
-        flat.write_text(flat_html(deck_title, len(pages)), encoding="utf-8")
+        flat.write_text(flat_html(deck_title, len(pages), links), encoding="utf-8")
         printer = browser.new_page(viewport={"width": PAGE_W, "height": PAGE_H})
         printer.goto(flat.as_uri())
         printer.wait_for_function("[...document.images].every(i => i.complete && i.naturalWidth > 0)")
         pdf = src / "slides.pdf"
         printer.pdf(path=str(pdf), width=f"{PAGE_W}px", height=f"{PAGE_H}px", print_background=True)
         browser.close()
+    if len(links.get(len(pages), [])) < 2:
+        problems.append("the closing card should carry two links (GitHub and LinkedIn) and does not")
 
     print(f"wrote {pdf.relative_to(REPO)} ({len(pages)} slides) and previews in {out.relative_to(REPO)}/")
     for problem in problems:

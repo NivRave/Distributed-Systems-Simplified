@@ -29,7 +29,7 @@ python slides/build.py slides/episodes/07-rate-limiting
 
 `slides/out/` is not committed.
 
-The PDF holds pictures of the slides, not live text, as the decks of parts 01 to 05 do. A PDF with live text, glows and gradients is drawn differently by different viewers, and LinkedIn turns every page into a picture anyway. With flat images, what you check in `slides/out/` is exactly what a reader sees.
+The PDF holds pictures of the slides, not live text, as the decks of parts 01 to 05 do. A PDF with live text, glows and gradients is drawn differently by different viewers, and LinkedIn turns every page into a picture anyway. With flat images, what you check in `slides/out/` is exactly what a reader sees. The links on the closing card stay clickable: the build lays an invisible link over each one, and fails if the closing card ends up without its two links.
 
 The build exits with status 1 and prints a line starting with `PROBLEM:` when:
 
