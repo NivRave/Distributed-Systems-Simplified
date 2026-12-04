@@ -1,0 +1,194 @@
+{
+  "format": 2,
+  "part": "08",
+  "topic": "Cache Stampede",
+  "source_folder": "08-cache-stampede",
+  "document_title": "Cache stampede in Go: one loader per key",
+  "cover": {
+    "title": "Cache Stampede:",
+    "hook": "One key expired.<br>50 queries hit the database."
+  },
+  "settings_numbers": [
+    "05",
+    "09"
+  ],
+  "slides": [
+    {
+      "title": "The Expiring Key",
+      "subtitle": "When a Popular Value Runs Out",
+      "body": [
+        "A cache hides a slow database, until a popular value expires.",
+        "",
+        "**Back in Part 05:** We put a cache in front of a database that needs 50 ms per read. Every cached value has a time to live, so it expires.",
+        "",
+        "**The gap:** The fresh value takes 50 ms to arrive. Every request in that gap finds the cache empty. That is a miss.",
+        "",
+        "**The setup:**",
+        "- **Hot key:** One value, read 1000 times a second.",
+        "- **Expiry:** It expires once, 1 second into a 2 second run.",
+        "",
+        "**The catch:** This is the code from Part 05. Nothing in it is wrong."
+      ]
+    },
+    {
+      "title": "The Stampede",
+      "subtitle": "Everyone Asks for the Same Value",
+      "body": [
+        "When a hot key expires, every miss becomes a database query.",
+        "- **First miss:** It asks the database. The answer is 50 ms away.",
+        "- **Next misses:** The cache is still empty, so each one asks too.",
+        "- **The waste:** They all fetch the same value. One query was enough.",
+        "",
+        "The busier the key and the slower the database, the bigger the pile."
+      ],
+      "picture": {
+        "type": "diagram",
+        "file": "diagram-gap.svg"
+      },
+      "align": "left"
+    },
+    {
+      "title": "Code: The Read",
+      "subtitle": "Cache First, Database Second",
+      "body": [
+        "Every request runs this function: cache first, database on a miss.",
+        "- **Hit:** The value is in the cache. Done.",
+        "- **Miss:** The loader asks the database. For now, one query per request.",
+        "- **Answer:** When a query returns, its value goes into the cache.",
+        "",
+        "Below is the implementation under *server.go*:"
+      ],
+      "pictures": [
+        {
+          "type": "code",
+          "file": "server.go",
+          "func": "func (s *Server) Fetch("
+        },
+        {
+          "type": "code",
+          "file": "server.go",
+          "func": "func (s *Server) Finish("
+        }
+      ],
+      "align": "left"
+    },
+    {
+      "title": "A Quiet Key",
+      "subtitle": "One Miss, One Query",
+      "body": [
+        "With 10 requests a second, an expiry costs the database one query.",
+        "- **The miss:** One request finds the key expired and asks the database.",
+        "- **Why one:** The answer takes 50 ms. The next request is 100 ms away.",
+        "",
+        "The setup, and the output of scenario 1:"
+      ],
+      "pictures": [
+        {
+          "type": "diagram",
+          "file": "diagram-quiet.svg"
+        },
+        {
+          "type": "terminal",
+          "from": "[Setup] quiet key: 1 request every 100ms (10 a second)",
+          "until": "Scenario 2:"
+        }
+      ],
+      "align": "left"
+    },
+    {
+      "title": "A Hot Key",
+      "subtitle": "One Expiry, 50 Queries",
+      "body": [
+        "The same code and the same expiry, with 1000 requests a second.",
+        "Every request in the 50 ms gap asked the database. 49 of them fetched a value that was already on its way.",
+        "Think of an office whiteboard with today's lunch menu. Someone wipes it, and fifty people each phone the kitchen."
+      ],
+      "pictures": [
+        {
+          "type": "diagram",
+          "file": "diagram-stampede.svg"
+        },
+        {
+          "type": "terminal",
+          "from": "[Setup] hot key: 1 request every 1ms (1000 a second)",
+          "until": "Scenario 3:",
+          "highlight": "DB queries: 50 | most at once: 50"
+        }
+      ]
+    },
+    {
+      "title": "One Loader per Key",
+      "subtitle": "Same Traffic, One Query",
+      "body": [
+        "The first request to miss goes to the database. The rest wait for its answer.",
+        "- **The database:** One query where there were 50.",
+        "- **The waiting:** Nobody waits longer. All 50 are answered together.",
+        "- **The whiteboard:** One person phones, and writes the menu back."
+      ],
+      "pictures": [
+        {
+          "type": "diagram",
+          "file": "diagram-one-loader.svg"
+        },
+        {
+          "type": "terminal",
+          "from": "[Setup] hot key, one loader per key",
+          "until": null,
+          "highlight": "DB queries:  1 | most at once:  1"
+        }
+      ],
+      "align": "left"
+    },
+    {
+      "title": "Code: The Loader",
+      "subtitle": "Join the Query Already Running",
+      "body": [
+        "The loader holds the fix: join a running query before starting a new one.",
+        "- **A query is running:** Join it and wait for its answer.",
+        "- **No query is running:** Start one, and remember it so others can join.",
+        "",
+        "Go calls this single flight. Below is the implementation under *loader.go*:"
+      ],
+      "picture": {
+        "type": "code",
+        "file": "loader.go",
+        "func": "func (l *Loader) Load("
+      },
+      "align": "left"
+    },
+    {
+      "title": "What It Does Not Fix",
+      "subtitle": "Where One Loader Stops",
+      "body": [
+        "One loader per key removes the pile. Three things are still open.",
+        "",
+        "**1. More than one server:** Each server has its own loader, so each sends its own query.",
+        "- **Usually fine:** A handful of queries is no stampede.",
+        "",
+        "**2. Many keys expiring together:** One query per key is still a burst.",
+        "- **The usual answer:** Give each key a slightly different time to live.",
+        "",
+        "**3. The one query hangs:** Everyone waiting on it hangs too.",
+        "- **Next time:** Part 09, timeouts and retries."
+      ]
+    }
+  ],
+  "summary": [
+    [
+      "An expiry opens a gap",
+      "Until the database answers, every request finds the cache empty."
+    ],
+    [
+      "A hot key fills the gap",
+      "With 1000 requests a second and a 50 ms read, one expiry became 50 identical queries."
+    ],
+    [
+      "One loader per key",
+      "The first miss asks the database. The others wait for that answer, and nobody waits longer."
+    ],
+    [
+      "It works per server and per key",
+      "Each server, and each key expiring at once, still sends its own query."
+    ]
+  ]
+}

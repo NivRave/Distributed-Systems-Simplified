@@ -33,6 +33,7 @@ terminal.
 | 05 | [Distributed Caching](05-distributed-caching/) | An in-memory cache with LRU eviction and TTL expiry serves repeated reads without going to the database. | [PDF](05-distributed-caching/slides.pdf) | |
 | 06 | [Load Balancing](06-load-balancing/) | Round robin with health probes. A crash goes unnoticed until the next probe: 167 of 500 requests failed in that window. | [PDF](06-load-balancing/slides.pdf) | |
 | 07 | [Rate Limiting](07-rate-limiting/) | A token bucket per client. With a bucket on each of three servers, a client got 327 requests through where the limit allowed 109. One shared bucket brought it back to 109. | [PDF](07-rate-limiting/slides.pdf) | |
+| 08 | [Cache Stampede](08-cache-stampede/) | A hot key expires and, for the 50 ms the database needs, every request asks it for the same value: 50 queries where one was enough. With one loader per key, the database gets one. | [PDF](08-cache-stampede/slides.pdf) | |
 
 ## Getting started
 
@@ -64,7 +65,7 @@ that part's README and slides comes from it.
 │   └── slides.pdf       the LinkedIn carousel
 ├── 02-sharding/
 ├── ...
-├── 07-rate-limiting/
+├── 08-cache-stampede/
 ├── slides/              templates, fonts and build script for the carousels
 ├── .github/workflows/   CI: go vet, go build and go test for every part
 ├── CONVENTIONS.md       rules for folders, files, numbers and slides
@@ -77,12 +78,11 @@ or an `out.txt` yet. See [CONVENTIONS.md](CONVENTIONS.md) for details.
 ## Roadmap
 
 The series is planned as 20 parts, in five phases and a closing part. Parts
-01 to 04 cover phase 1, storing and scaling data, and parts 05 to 07 start
+01 to 04 cover phase 1, storing and scaling data, and parts 05 to 08 cover
 phase 2, performance and traffic. The remaining topics:
 
 | Part | Topic | Phase | Status |
 | :-: | :-- | :-- | :-- |
-| 08 | Cache stampede | 2. Performance and traffic | Planned |
 | 09 | Timeouts and retries | 3. Failures between services | Planned |
 | 10 | Circuit breaker | 3. Failures between services | Planned |
 | 11 | Idempotency | 3. Failures between services | Planned |

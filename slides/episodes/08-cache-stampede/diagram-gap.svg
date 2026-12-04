@@ -1,0 +1,46 @@
+<svg width="720" height="340" viewBox="0 0 720 340" xmlns="http://www.w3.org/2000/svg">
+  <!-- requests, evenly spaced: each tick is one request -->
+  <text class="small" x="150" y="96">each tick is a request</text>
+  <path class="link" d="M36 110V146"/>
+  <path class="link" d="M60 110V146"/>
+  <path class="link" d="M84 110V146"/>
+  <path class="link" d="M108 110V146"/>
+  <path class="link" d="M132 110V146"/>
+  <path class="link" d="M156 110V146"/>
+  <path class="link" d="M180 110V146"/>
+  <path class="link" d="M204 110V146"/>
+  <path class="link" d="M228 110V146"/>
+  <path class="link" d="M252 110V146"/>
+  <path class="link" d="M276 110V146"/>
+  <path class="link" d="M300 110V146"/>
+  <path class="flow-bad" d="M324 110V264"/>
+  <path class="flow-bad" d="M348 110V264"/>
+  <path class="flow-bad" d="M372 110V264"/>
+  <path class="flow-bad" d="M396 110V264"/>
+  <path class="flow-bad" d="M420 110V264"/>
+  <path class="link" d="M444 110V146"/>
+  <path class="link" d="M468 110V146"/>
+  <path class="link" d="M492 110V146"/>
+  <path class="link" d="M516 110V146"/>
+  <path class="link" d="M540 110V146"/>
+  <path class="link" d="M564 110V146"/>
+  <path class="link" d="M588 110V146"/>
+  <path class="link" d="M612 110V146"/>
+  <path class="link" d="M636 110V146"/>
+  <path class="link" d="M660 110V146"/>
+  <path class="link" d="M684 110V146"/>
+  <!-- the cache over time -->
+  <rect class="store" x="20" y="150" width="292" height="40" rx="6"/>
+  <text class="small" x="166" y="175">value in cache</text>
+  <rect class="box-bad" x="312" y="150" width="120" height="40" rx="6"/>
+  <rect class="store" x="432" y="150" width="268" height="40" rx="6"/>
+  <text class="small" x="566" y="175">value in cache</text>
+  <!-- the expiry -->
+  <path class="wire" d="M312 52V198"/>
+  <text class="label" x="312" y="42">key expires</text>
+  <text class="note" x="560" y="226">cache empty while</text>
+  <text class="note" x="560" y="245">the database answers</text>
+  <!-- the database -->
+  <rect class="store" x="20" y="268" width="680" height="48" rx="10"/>
+  <text class="label" x="110" y="299">Database</text>
+</svg>
