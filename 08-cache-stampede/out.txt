@@ -1,0 +1,42 @@
+=== Cache Stampede Simulation ===
+
+-----------------------------------------------------
+Scenario 1: A Quiet Key
+Goal: See what one expiry costs when traffic is light.
+-----------------------------------------------------
+
+[Setup] quiet key: 1 request every 100ms (10 a second)
+[Setup] DB read 50ms | key expires 1s into a 2s run
+
+[Result]
+   Requests:   20 | from cache:   19 | missed:  1
+   DB queries:  1 | most at once:  1
+   The miss was answered 50ms after the key expired.
+
+-----------------------------------------------------
+Scenario 2: A Hot Key
+Goal: See what the same expiry costs on a busy key.
+-----------------------------------------------------
+
+[Setup] hot key: 1 request every 1ms (1000 a second)
+[Setup] same DB, same expiry, same run
+
+[Result]
+   Requests: 2000 | from cache: 1950 | missed: 50
+   DB queries: 50 | most at once: 50
+   49 of those 50 queries fetched a value already on its way.
+   The last miss was answered 99ms after the key expired.
+
+-----------------------------------------------------
+Scenario 3: One Loader per Key
+Goal: Let only the first miss ask the database.
+-----------------------------------------------------
+
+[Setup] hot key, one loader per key
+[Setup] same traffic, same DB, same expiry, same run
+
+[Result]
+   Requests: 2000 | from cache: 1950 | missed: 50
+   DB queries:  1 | most at once:  1
+   The other 49 misses waited for that one query.
+   The last miss was answered 50ms after the key expired.
