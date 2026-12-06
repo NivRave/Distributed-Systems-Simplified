@@ -1,0 +1,24 @@
+<svg width="720" height="230" viewBox="0 50 720 230" xmlns="http://www.w3.org/2000/svg">
+  <!-- the requests -->
+  <rect class="box" x="16" y="108" width="120" height="74" rx="12"/>
+  <text class="label" x="76" y="141">Requests</text>
+  <text class="small" x="76" y="163">10 a second</text>
+  <path class="flow" d="M136 145H196"/>
+
+  <!-- the server, with its cache: the key has expired -->
+  <rect class="box" x="200" y="66" width="160" height="154" rx="12"/>
+  <text class="label" x="280" y="98">Server</text>
+  <rect class="box-bad" x="222" y="118" width="116" height="80" rx="10"/>
+  <text class="label" x="280" y="155">Cache</text>
+  <text class="small" x="280" y="177">key expired</text>
+
+  <!-- the database -->
+  <path class="store" d="M572 92V198A70 12 0 0 0 712 198V92"/>
+  <ellipse class="store" cx="642" cy="92" rx="70" ry="12"/>
+  <text class="label" x="642" y="148">Database</text>
+  <text class="small" x="642" y="170">50 ms per read</text>
+
+  <!-- the one miss asks the database -->
+  <path class="flow" d="M360 145H568"/>
+  <text class="good" x="466" y="256">one miss, one query</text>
+</svg>
